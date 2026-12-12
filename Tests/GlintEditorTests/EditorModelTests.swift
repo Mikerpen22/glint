@@ -5,13 +5,15 @@ import Testing
 @testable import GlintEditor
 
 @MainActor
-private func makeModel() -> EditorModel {
+private func makeModel(saveFolder: URL? = nil, onUpdate: @escaping (Screenshot) -> Void = { _ in }) -> EditorModel {
     let context = CGContext(
         data: nil, width: 200, height: 100, bitsPerComponent: 8, bytesPerRow: 0,
         space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
     )!
     let defaults = UserDefaults(suiteName: "GlintEditorTests-\(UUID().uuidString)")!
-    return EditorModel(screenshot: Screenshot(image: context.makeImage()!, scale: 2), preferences: Preferences(defaults: defaults)) { _ in }
+    let preferences = Preferences(defaults: defaults)
+    if let saveFolder { preferences.saveFolder = saveFolder }
+    return EditorModel(screenshot: Screenshot(image: context.makeImage()!, scale: 2), preferences: preferences, onUpdate: onUpdate)
 }
 
 struct EditorModelTests {
@@ -74,5 +76,22 @@ struct EditorModelTests {
         #expect(model.selection == counter.id)
         model.undo()
         #expect(model.selection == nil)
+    }
+
+    @Test func savingTwiceWritesOneFileWithTheMarkup() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "GlintEditorTests-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var updates: [Screenshot] = []
+        let model = makeModel(saveFolder: folder) { updates.append($0) }
+        model.commit(Markup(crop: CGRect(x: 0, y: 0, width: 40, height: 30)))
+        model.save()
+        model.save()
+
+        let files = try FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false))
+        #expect(files.count == 1)
+        #expect(updates.count == 2)
+        #expect(updates.allSatisfy { $0.id == model.screenshot.id && $0.fileURL == updates[0].fileURL })
+        #expect((updates[1].image.width, updates[1].image.height) == (80, 60))
+        #expect(model.feedback == .saved)
     }
 }
