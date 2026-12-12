@@ -12,7 +12,7 @@ enum CanvasOverlay {
         context.saveGState()
         defer { context.restoreGState() }
 
-        if handles.isEmpty || annotation.kind.isRectShaped {
+        if handles.isEmpty || annotation.kind.needsSelectionOutline {
             let outline = geometry.view(annotation.bounds).insetBy(dx: handles.isEmpty ? -5 : 0, dy: handles.isEmpty ? -5 : 0)
             context.setStrokeColor(accent)
             context.setLineWidth(1)
@@ -88,9 +88,10 @@ enum CanvasOverlay {
 }
 
 extension Annotation.Kind {
-    var isRectShaped: Bool {
+    /// Shapes whose own edge doesn't trace their bounds get a thin outline when selected.
+    var needsSelectionOutline: Bool {
         switch self {
-        case .rectangle, .filledRectangle, .ellipse, .pixelate, .spotlight: true
+        case .ellipse, .pixelate, .spotlight: true
         default: false
         }
     }

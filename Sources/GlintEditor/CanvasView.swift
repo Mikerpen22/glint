@@ -127,6 +127,10 @@ final class CanvasView: NSView {
         context.scaleBy(x: geometry.zoom, y: geometry.zoom)
         MarkupRenderer.draw(markup, base: model.screenshot.image, imageSize: model.screenshot.pointSize, mosaic: model.mosaic, in: context)
         context.restoreGState()
+        // A hairline keeps dark screenshot edges from melting into the dark canvas.
+        context.setStrokeColor(CGColor(gray: dark ? 1 : 0, alpha: dark ? 0.12 : 0.06))
+        context.setLineWidth(1)
+        context.stroke(content.insetBy(dx: -0.5, dy: -0.5))
 
         if let draft = model.cropDraft {
             CanvasOverlay.drawCrop(geometry.view(draft), in: geometry.view(model.imageBounds), active: gesture?.isCropping == true, context: context)

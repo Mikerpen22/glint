@@ -11,7 +11,7 @@ public enum EditorDemo {
         case "empty": { _ in }
         case "annotated": { model in
             model.commit(markup)
-            model.select(markup.annotations.first?.id)
+            model.select(markup.annotations.first { if case .rectangle = $0.kind { true } else { false } }?.id)
         }
         case "backdrop": { model in
             model.commit(markup.with(backdrop: Backdrop(preset: .sky)))
