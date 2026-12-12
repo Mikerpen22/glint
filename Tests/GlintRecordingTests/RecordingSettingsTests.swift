@@ -49,3 +49,31 @@ struct GIFExporterTests {
         #expect(GIFExporter.frameTimes(duration: 0.01).count == 1)
     }
 }
+
+struct ControlBarPlacementTests {
+    private let screen = CGRect(x: 0, y: 0, width: 1000, height: 800)
+    private let size = CGSize(width: 200, height: 60)
+
+    @Test func sitsCenteredBelowTheArea() {
+        let frame = ControlBar.frame(size: size, below: CGRect(x: 300, y: 300, width: 400, height: 200), within: screen, gap: 4)
+        #expect(frame == CGRect(x: 400, y: 236, width: 200, height: 60))
+    }
+
+    @Test func tucksInsideWhenThereIsNoRoomBelow() {
+        let frame = ControlBar.frame(size: size, below: screen, within: screen, gap: 4)
+        #expect(frame == CGRect(x: 400, y: 4, width: 200, height: 60))
+    }
+
+    @Test func staysOnScreenHorizontally() {
+        let frame = ControlBar.frame(size: size, below: CGRect(x: 900, y: 300, width: 40, height: 40), within: screen, gap: 4)
+        #expect(frame.maxX == screen.maxX)
+    }
+}
+
+struct ElapsedTextTests {
+    @Test func formatsMinutesAndHours() {
+        #expect(RecordingStatusItem.elapsedText(0) == "00:00")
+        #expect(RecordingStatusItem.elapsedText(83) == "01:23")
+        #expect(RecordingStatusItem.elapsedText(3723) == "1:02:03")
+    }
+}
