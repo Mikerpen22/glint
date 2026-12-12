@@ -1,0 +1,3 @@
+import GlintApp
+
+Glint.run()

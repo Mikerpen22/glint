@@ -1,0 +1,76 @@
+import AppKit
+import GlintCore
+import GlintEditor
+import GlintOverlay
+import GlintShell
+
+/// `Glint --demo <surface>` opens one piece of UI against the synthetic desktop in
+/// `DemoScene`, so each surface can be screenshotted and reviewed on its own
+/// (see Scripts/snap.sh). Surfaces that need a real capture use the live screen.
+enum DemoSurface: String, CaseIterable {
+    case overlay
+    case overlayWindow = "overlay-window"
+    case overlayRecording = "overlay-recording"
+    case editor
+    case quickAccess = "quick-access"
+    case pin
+    case settings
+    case permission
+    case toast
+    case bubble
+    case fullscreen
+    case record
+
+    init?(arguments: [String]) {
+        guard let flag = arguments.firstIndex(of: "--demo"), arguments.indices.contains(flag + 1) else { return nil }
+        self.init(rawValue: arguments[flag + 1])
+    }
+
+    func present(with coordinator: CaptureCoordinator) {
+        let scene = DemoScene.make()
+        switch self {
+        case .overlay: select(.area, in: scene, coordinator: coordinator)
+        case .overlayWindow: select(.window, in: scene, coordinator: coordinator)
+        case .overlayRecording: select(.recording, in: scene, coordinator: coordinator)
+        case .editor:
+            Editor.open(DemoScene.screenshot(), preferences: coordinator.preferences) { _ in }
+        case .quickAccess:
+            coordinator.quickAccess.show(.screenshot(DemoScene.screenshot()))
+        case .pin:
+            Pin.show(DemoScene.screenshot())
+        case .settings:
+            coordinator.showSettings()
+        case .permission:
+            PermissionWindow.show()
+        case .toast:
+            Toast.show("Copied text", symbol: "doc.on.doc")
+        case .bubble:
+            coordinator.start()
+            coordinator.bubble.show()
+        case .fullscreen:
+            coordinator.start()
+            coordinator.perform(.captureFullscreen)
+        case .record:
+            coordinator.start()
+            coordinator.perform(.recordScreen)
+        }
+    }
+
+    /// Runs the overlay on the synthetic desktop and shows what it returned in a preview card.
+    private func select(_ mode: SelectionMode, in scene: DemoScene.Scene, coordinator: CaptureCoordinator) {
+        Task {
+            guard let selection = await SelectionOverlay.present(mode: mode, displays: [scene.display], windows: scene.windows) else {
+                NSApp.terminate(nil)
+                return
+            }
+            switch selection {
+            case let .area(rect, display):
+                guard let image = display.crop(rect) else { return }
+                coordinator.quickAccess.show(.screenshot(Screenshot(image: image, scale: display.scale)))
+            case let .window(target):
+                guard let image = scene.display.crop(target.frame) else { return }
+                coordinator.quickAccess.show(.screenshot(Screenshot(image: image, scale: scene.display.scale)))
+            }
+        }
+    }
+}
