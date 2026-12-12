@@ -21,10 +21,6 @@ public final class QuickAccess {
     public func update(_ item: CaptureItem) {}
 }
 
-public enum Pin {
-    public static func show(_ screenshot: Screenshot) {}
-}
-
 public enum SettingsWindow {
     public static func show(preferences: Preferences) {}
 }
