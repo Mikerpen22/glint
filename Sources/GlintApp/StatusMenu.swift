@@ -12,7 +12,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     init(coordinator: CaptureCoordinator) {
         self.coordinator = coordinator
         super.init()
-        item.button?.image = NSImage(systemSymbolName: "camera.aperture", accessibilityDescription: "Glint")
+        item.button?.image = BrandGlyph.image(size: 18)
+        item.button?.setAccessibilityLabel("Glint")
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu
