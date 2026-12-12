@@ -1,12 +1,15 @@
 import AppKit
+import GlintBubble
 import GlintCore
 import GlintEditor
 import GlintOverlay
+import GlintRecording
 import GlintShell
 
 /// `Glint --demo <surface>` opens one piece of UI against the synthetic desktop in
 /// `DemoScene`, so each surface can be screenshotted and reviewed on its own
 /// (see Scripts/snap.sh). Surfaces that need a real capture use the live screen.
+/// `--demo <module>:<state>` hands off to that module's own demo states.
 enum DemoSurface: String, CaseIterable {
     case overlay
     case overlayWindow = "overlay-window"
@@ -21,12 +24,26 @@ enum DemoSurface: String, CaseIterable {
     case fullscreen
     case record
 
-    init?(arguments: [String]) {
+    static func requested(in arguments: [String]) -> String? {
         guard let flag = arguments.firstIndex(of: "--demo"), arguments.indices.contains(flag + 1) else { return nil }
-        self.init(rawValue: arguments[flag + 1])
+        return arguments[flag + 1]
     }
 
-    func present(with coordinator: CaptureCoordinator) {
+    static func present(_ name: String, with coordinator: CaptureCoordinator) {
+        let parts = name.split(separator: ":", maxSplits: 1).map(String.init)
+        let preferences = coordinator.preferences
+        let handled = switch (parts.first, parts.count == 2 ? parts[1] : nil) {
+        case let ("overlay", state?): OverlayDemo.present(state, preferences: preferences)
+        case let ("editor", state?): EditorDemo.present(state, preferences: preferences)
+        case let ("recording", state?): RecordingDemo.present(state, preferences: preferences)
+        case let ("shell", state?): ShellDemo.present(state, preferences: preferences)
+        case let ("bubble", state?): BubbleDemo.present(state, preferences: preferences)
+        default: DemoSurface(rawValue: name).map { $0.present(with: coordinator) } != nil
+        }
+        if !handled { NSApp.terminate(nil) }
+    }
+
+    private func present(with coordinator: CaptureCoordinator) {
         let scene = DemoScene.make()
         switch self {
         case .overlay: select(.area, in: scene, coordinator: coordinator)

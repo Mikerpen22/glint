@@ -1,9 +1,9 @@
-// Prints the window number of the named app's frontmost on-screen window.
+// Prints the window number of a process's frontmost on-screen window: `swift window-id.swift <pid>`.
 import CoreGraphics
 
-let owner = CommandLine.arguments.dropFirst().first ?? "Glint"
+let pid = Int(CommandLine.arguments.dropFirst().first ?? "") ?? -1
 let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
-guard let match = windows.first(where: { $0[kCGWindowOwnerName as String] as? String == owner && ($0[kCGWindowLayer as String] as? Int) ?? 0 < 1000 }),
+guard let match = windows.first(where: { $0[kCGWindowOwnerPID as String] as? Int == pid }),
       let number = match[kCGWindowNumber as String] as? Int
-else { fatalError("No on-screen window for \(owner)") }
+else { fatalError("No on-screen window for pid \(pid)") }
 print(number)
