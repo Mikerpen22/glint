@@ -10,14 +10,28 @@ enum RecordingFile {
     /// Where finished recordings go: the save folder, or a scratch folder when the user
     /// only wants the clipboard and the preview card.
     static func folder(for preferences: Preferences) -> URL {
-        preferences.saveToDisk ? preferences.saveFolder : FileManager.default.temporaryDirectory.appending(path: "Glint Recordings")
+        preferences.saveToDisk ? preferences.saveFolder : scratchFolder
     }
 
+    private static let scratchFolder = FileManager.default.temporaryDirectory.appending(path: "Glint Recordings")
+
+    /// When the save folder can't take the file (say, an unplugged drive), the clip still
+    /// lands in the scratch folder so the preview card can offer it.
     static func finish(_ temporary: URL, startedAt date: Date, in folder: URL) async throws -> Recording {
+        let destination: URL
+        do {
+            destination = try move(temporary, into: folder, date: date)
+        } catch {
+            destination = try move(temporary, into: scratchFolder, date: date)
+        }
+        return try await recording(at: destination, createdAt: date)
+    }
+
+    private static func move(_ file: URL, into folder: URL, date: Date) throws -> URL {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let destination = Exporter.uniqueURL(in: folder, baseName: Exporter.baseName(for: date), fileExtension: "mp4")
-        try FileManager.default.moveItem(at: temporary, to: destination)
-        return try await recording(at: destination, createdAt: date)
+        try FileManager.default.moveItem(at: file, to: destination)
+        return destination
     }
 
     static func recording(at url: URL, createdAt date: Date) async throws -> Recording {
