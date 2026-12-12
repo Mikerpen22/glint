@@ -74,6 +74,9 @@ nonisolated enum MarkupRenderer {
 
     private static func drawGradient(_ preset: BackdropPreset, size: CGSize, in context: CGContext) {
         guard let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: preset.colors as CFArray, locations: [0, 1]) else { return }
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.clip(to: CGRect(origin: .zero, size: size))
         context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: size.height), end: CGPoint(x: size.width, y: 0), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
     }
 
