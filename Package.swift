@@ -25,5 +25,6 @@ let package = Package(
         ),
         .testTarget(name: "GlintCoreTests", dependencies: ["GlintCore"], swiftSettings: isolation),
         .testTarget(name: "GlintOverlayTests", dependencies: ["GlintOverlay"], swiftSettings: isolation),
+        .testTarget(name: "GlintRecordingTests", dependencies: ["GlintRecording"], swiftSettings: isolation),
     ]
 )
