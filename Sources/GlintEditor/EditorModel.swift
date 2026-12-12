@@ -70,8 +70,11 @@ final class EditorModel {
         endTextEditing()
         if tool == .crop, newTool != .crop { applyCrop() }
         if newTool != .select { selection = nil }
+        if newTool == .crop, tool != .crop {
+            toolBeforeCrop = tool
+            cropDraft = markup.crop ?? imageBounds
+        }
         tool = newTool
-        if newTool == .crop { beginCrop() }
     }
 
     func setColor(_ newColor: AnnotationColor) {
@@ -224,11 +227,6 @@ final class EditorModel {
         guard cropDraft != nil else { return }
         cropDraft = nil
         tool = toolBeforeCrop
-    }
-
-    private func beginCrop() {
-        toolBeforeCrop = tool == .crop ? toolBeforeCrop : tool
-        cropDraft = markup.crop ?? imageBounds
     }
 
     // MARK: Backdrop
