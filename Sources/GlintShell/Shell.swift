@@ -32,7 +32,3 @@ public enum SettingsWindow {
 public enum PermissionWindow {
     public static func show() {}
 }
-
-public enum Toast {
-    public static func show(_ message: String, symbol: String) {}
-}
