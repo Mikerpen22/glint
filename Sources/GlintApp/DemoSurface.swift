@@ -29,6 +29,13 @@ enum DemoSurface: String, CaseIterable {
         return arguments[flag + 1]
     }
 
+    /// `--appearance dark|light` renders the demo in that appearance without touching the
+    /// system setting.
+    static func appearance(in arguments: [String]) -> NSAppearance? {
+        guard let flag = arguments.firstIndex(of: "--appearance"), arguments.indices.contains(flag + 1) else { return nil }
+        return NSAppearance(named: arguments[flag + 1] == "dark" ? .darkAqua : .aqua)
+    }
+
     static func present(_ name: String, with coordinator: CaptureCoordinator) {
         let parts = name.split(separator: ":", maxSplits: 1).map(String.init)
         let preferences = coordinator.preferences
