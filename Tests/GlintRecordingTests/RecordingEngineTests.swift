@@ -59,8 +59,7 @@ struct RecordingEngineTests {
 @Suite(.enabled(if: CGPreflightScreenCaptureAccess()))
 struct RecordingSessionTests {
     @Test func startSkipStopProducesARecording() async throws {
-        let (preferences, suite) = try scratchPreferences()
-        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let preferences = try scratchPreferences()
 
         let screen = try #require(NSScreen.screens.first)
         let displayID = try #require(ScreenSpace.displayID(of: screen))
@@ -84,8 +83,7 @@ struct RecordingSessionTests {
     }
 
     @Test func cancelBeforeStartReturnsNil() async throws {
-        let (preferences, suite) = try scratchPreferences()
-        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let preferences = try scratchPreferences()
         let scene = DemoScene.make()
         let session = RecordingSession(area: scene.windows[0].frame, display: scene.display, preferences: preferences)
         let run = Task { try await session.run { _ in } }
@@ -93,12 +91,14 @@ struct RecordingSessionTests {
         #expect(try await run.value == nil)
     }
 
-    /// Settings that keep files out of the save folder and stay silent.
-    private func scratchPreferences() throws -> (Preferences, suite: String) {
-        let suite = "GlintRecordingTests-\(UUID().uuidString)"
-        let preferences = Preferences(defaults: try #require(UserDefaults(suiteName: suite)))
+    /// Settings that keep files out of the save folder and stay silent. One fixed suite, so
+    /// runs reuse a single scratch domain instead of leaving one behind each time.
+    private func scratchPreferences() throws -> Preferences {
+        let defaults = try #require(UserDefaults(suiteName: "GlintRecordingTests"))
+        defaults.removePersistentDomain(forName: "GlintRecordingTests")
+        let preferences = Preferences(defaults: defaults)
         preferences.saveToDisk = false
         preferences.playSounds = false
-        return (preferences, suite)
+        return preferences
     }
 }
