@@ -24,5 +24,6 @@ let package = Package(
             swiftSettings: isolation
         ),
         .testTarget(name: "GlintCoreTests", dependencies: ["GlintCore"], swiftSettings: isolation),
+        .testTarget(name: "GlintEditorTests", dependencies: ["GlintEditor"], swiftSettings: isolation),
     ]
 )
