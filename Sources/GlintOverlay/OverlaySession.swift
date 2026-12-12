@@ -48,6 +48,8 @@ final class OverlaySession: OverlayInput {
             let panel = OverlayPanel(frame: display.frame)
             let view = OverlayView(display: display, index: index, input: self)
             panel.contentView = view
+            panel.initialFirstResponder = view
+            panel.makeFirstResponder(view)
             view.render(model, animated: false)
             view.fadeIn()
             panel.orderFrontRegardless()
@@ -57,7 +59,6 @@ final class OverlaySession: OverlayInput {
         NSApp.activate()
         let keyIndex = OverlayModel.displayIndex(at: model.pointer, in: model.displays) ?? 0
         panels[keyIndex].makeKey()
-        panels[keyIndex].makeFirstResponder(views[keyIndex])
         updateCursor()
     }
 

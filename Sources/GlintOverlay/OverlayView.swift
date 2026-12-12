@@ -32,6 +32,10 @@ final class OverlayView: NSView {
     private let spotlightMask = CAShapeLayer()
     private let tint = CALayer()
     private let highlightBorder = CAShapeLayer()
+    /// The windows in front of the highlighted one, dimmed again on top of it, so the
+    /// highlight shows only what is visible and slides behind them.
+    private let occluders = CALayer()
+    private let occludersMask = CAShapeLayer()
     private let outerStroke = CAShapeLayer()
     private let border = CAShapeLayer()
     private let handles = CAShapeLayer()
@@ -44,6 +48,9 @@ final class OverlayView: NSView {
     private let windowName = WindowName()
     private let label: PassthroughHostingView<AnyView>
     private var shownWindow: WindowTarget?
+    /// What the full-screen shape layers last drew, so pointer moves that change nothing
+    /// don't re-rasterize them.
+    private var drawnSelection: (rect: CGRect?, handles: Bool)?
 
     private var trackingArea: NSTrackingArea?
 
@@ -88,9 +95,12 @@ final class OverlayView: NSView {
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        dimLayer.path = dimPath(cutout: selection)
-        drawOutline(selection)
-        handles.path = model.showsHandles ? selection.map(handlesPath) : nil
+        if drawnSelection == nil || drawnSelection?.rect != selection || drawnSelection?.handles != model.showsHandles {
+            drawnSelection = (selection, model.showsHandles)
+            dimLayer.path = dimPath(cutout: selection)
+            drawOutline(selection)
+            handles.path = model.showsHandles ? selection.map(handlesPath) : nil
+        }
         let pointerHere = OverlayModel.displayIndex(at: model.pointer, in: model.displays) == index
         loupe.layer.isHidden = !(model.showsLoupe && pointerHere)
         if !loupe.layer.isHidden {
@@ -101,7 +111,7 @@ final class OverlayView: NSView {
         CATransaction.commit()
 
         renderPill(model, selection: model.showsSize ? selection : nil)
-        showWindow(model.hoveredWindow, animated: animated)
+        showWindow(model.hoveredWindow, in: model.windows, animated: animated)
     }
 
     func fadeIn() {
@@ -130,7 +140,7 @@ final class OverlayView: NSView {
         pill.isHidden = false
     }
 
-    private func showWindow(_ target: WindowTarget?, animated: Bool) {
+    private func showWindow(_ target: WindowTarget?, in windows: [WindowTarget], animated: Bool) {
         let visible = target.flatMap { $0.frame.intersects(display.frame) ? $0 : nil }
         guard visible != shownWindow else { return }
         let previous = shownWindow
@@ -157,6 +167,7 @@ final class OverlayView: NSView {
         CATransaction.setDisableActions(true)
         spotlightMask.path = mask
         highlightBorder.path = outline
+        occludersMask.path = occludingPath(in: windows, over: visible)
         CATransaction.commit()
         if glide {
             LayerMotion.animate(spotlightMask, keyPath: "path", from: maskFrom)
@@ -184,6 +195,15 @@ final class OverlayView: NSView {
             context.duration = 0.15
             label.animator().alphaValue = windowName.text.isEmpty ? 0 : 1
         }
+    }
+
+    private func occludingPath(in windows: [WindowTarget], over target: WindowTarget) -> CGPath {
+        let path = CGMutablePath()
+        let radius = Self.windowCornerRadius
+        for window in windows.prefix(while: { $0 != target }) where window.frame.intersects(target.frame) {
+            path.addPath(CGPath(roundedRect: local(window.frame), cornerWidth: radius, cornerHeight: radius, transform: nil))
+        }
+        return path
     }
 
     private func drawOutline(_ selection: CGRect?) {
@@ -263,6 +283,17 @@ final class OverlayView: NSView {
         highlightBorder.lineWidth = 2
         highlightBorder.contentsScale = scale
         highlight.addSublayer(highlightBorder)
+        occluders.frame = bounds
+        occluders.contents = display.image
+        occluders.contentsGravity = .resize
+        occluders.magnificationFilter = .nearest
+        occluders.mask = occludersMask
+        occludersMask.frame = bounds
+        let occludersDim = CALayer()
+        occludersDim.frame = bounds
+        occludersDim.backgroundColor = dimLayer.fillColor
+        occluders.addSublayer(occludersDim)
+        highlight.addSublayer(occluders)
         root.addSublayer(highlight)
 
         for (stroke, color) in [(outerStroke, CGColor(gray: 0, alpha: 0.4)), (border, CGColor.white)] {
