@@ -69,7 +69,7 @@ struct DockingTests {
 }
 
 struct FanTests {
-    private let count = HotkeyAction.allCases.count
+    private let count = HotkeyAction.primaryCaptures.count
     private let margin = BubbleMetrics.fanItemDiameter / 2
 
     private func centers(around center: CGPoint) -> [CGPoint] {

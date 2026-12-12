@@ -25,7 +25,7 @@ struct BubbleView: View {
 
     var body: some View {
         ZStack {
-            ForEach(Array(HotkeyAction.allCases.enumerated()), id: \.element) { index, action in
+            ForEach(Array(HotkeyAction.primaryCaptures.enumerated()), id: \.element) { index, action in
                 FanItem(action: action, index: index, model: model)
             }
             bubble
@@ -33,11 +33,14 @@ struct BubbleView: View {
         .frame(width: BubbleMetrics.panelSize.width, height: BubbleMetrics.panelSize.height)
     }
 
+    private static let mark = BrandGlyph.image(size: 24)
+
     private var isRecording: Bool { model.recordingStart != nil }
 
-    private var symbol: String {
+    /// nil while resting, when the bubble shows Glint's own mark.
+    private var symbol: String? {
         if isRecording { return "stop.fill" }
-        return model.isExpanded ? "xmark" : "camera.aperture"
+        return model.isExpanded ? "xmark" : nil
     }
 
     private var scale: CGFloat {
@@ -63,10 +66,18 @@ struct BubbleView: View {
                     .padding(6)
                     .transition(.scale(scale: 0.3).combined(with: .opacity))
             }
-            Image(systemName: symbol)
-                .font(.system(size: isRecording ? 16 : 22, weight: .semibold))
-                .foregroundStyle(isRecording ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-                .contentTransition(.symbolEffect(.replace))
+            if let symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: isRecording ? 16 : 22, weight: .semibold))
+                    .foregroundStyle(isRecording ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                    .contentTransition(.symbolEffect(.replace))
+                    .transition(.scale(scale: 0.6).combined(with: .opacity))
+            } else {
+                Image(nsImage: BubbleView.mark)
+                    .renderingMode(.template)
+                    .foregroundStyle(.primary)
+                    .transition(.scale(scale: 0.6).combined(with: .opacity))
+            }
         }
         .frame(width: BubbleMetrics.diameter, height: BubbleMetrics.diameter)
         .glassEffect(.regular, in: .circle)
@@ -102,7 +113,7 @@ private struct FanItem: View {
 
     /// Opening staggers outward from the top item; closing gathers back in reverse.
     private var stagger: Animation {
-        let count = HotkeyAction.allCases.count
+        let count = HotkeyAction.primaryCaptures.count
         let delay = model.isExpanded ? Double(index) * 0.028 : Double(count - 1 - index) * 0.014
         return Motion.standard.delay(delay)
     }

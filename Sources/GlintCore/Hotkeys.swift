@@ -61,6 +61,9 @@ public enum HotkeyAction: String, CaseIterable, Codable, Sendable {
     case captureText
     case recordScreen
 
+    /// The everyday captures, in menu order. The capture bubble fans out exactly these.
+    public static let primaryCaptures: [HotkeyAction] = [.captureArea, .captureWindow, .captureFullscreen, .captureText, .recordScreen]
+
     public var title: String {
         switch self {
         case .captureArea: "Capture Area"
@@ -139,12 +142,14 @@ public final class HotkeyCenter {
         guard !handlerInstalled else { return }
         handlerInstalled = true
         var eventType = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        InstallEventHandler(GetApplicationEventTarget(), { _, event, _ in
+        InstallEventHandler(GetApplicationEventTarget(), { next, event, _ in
             var hotKeyID = EventHotKeyID()
             GetEventParameter(
                 event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
                 nil, MemoryLayout<EventHotKeyID>.size, nil, &hotKeyID
             )
+            // Other handlers in the app (the bubble's Escape key) register their own hot keys.
+            guard hotKeyID.signature == HotkeyCenter.signature else { return CallNextEventHandler(next, event) }
             // Carbon delivers hot key events on the main thread.
             MainActor.assumeIsolated { HotkeyCenter.shared.fire(hotKeyID.id) }
             return noErr
@@ -156,5 +161,5 @@ public final class HotkeyCenter {
         onTrigger?(action)
     }
 
-    private static let signature = OSType(0x474C_4E54) // "GLNT"
+    nonisolated private static let signature = OSType(0x474C_4E54) // "GLNT"
 }

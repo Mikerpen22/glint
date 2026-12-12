@@ -141,7 +141,7 @@ public final class CaptureBubble {
         else { return }
         if mover.isAnimating { mover.jump(to: mover.target) }
         model.fanOffsets = BubbleLayout.fanOffsets(
-            count: HotkeyAction.allCases.count, around: center, in: Self.screen(for: center).visibleFrame
+            count: HotkeyAction.primaryCaptures.count, around: center, in: Self.screen(for: center).visibleFrame
         )
         withAnimation(Motion.standard) { model.isExpanded = true }
         let clicks: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
@@ -224,7 +224,7 @@ public final class CaptureBubble {
         if point.distance(to: center) <= BubbleMetrics.radius + 4 { return .bubble }
         guard model.isExpanded else { return nil }
         let reach = BubbleMetrics.fanItemDiameter / 2 + 4
-        let action = zip(HotkeyAction.allCases, model.fanOffsets).first { _, offset in
+        let action = zip(HotkeyAction.primaryCaptures, model.fanOffsets).first { _, offset in
             point.distance(to: center.offset(by: offset)) <= reach
         }
         return action.map { .action($0.0) }
