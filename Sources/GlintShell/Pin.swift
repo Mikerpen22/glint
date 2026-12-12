@@ -63,6 +63,11 @@ final class PinController {
         panel.onClose = { [weak self] in self?.close() }
     }
 
+    /// For demos of the resting pin, wherever the real pointer happens to be.
+    func ignorePointer() {
+        (panel.contentView as? PanelHostingView<PinView>)?.onHover = nil
+    }
+
     func appear() {
         let target = panel.frame
         if !Motion.reduceMotion {

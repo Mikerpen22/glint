@@ -19,7 +19,7 @@ public enum ShellDemo {
         case .recordingHover:
             showCards(on: screen, preferences: preferences, hovering: 2)
         case .pin:
-            Pin.present(DemoScene.screenshot(on: screen), on: screen)
+            Pin.present(DemoScene.screenshot(on: screen), on: screen)?.ignorePointer()
         case .pinHover:
             Pin.present(DemoScene.screenshot(on: screen), on: screen)?.model.isHovering = true
         case .settingsGeneral:
