@@ -21,7 +21,14 @@ public enum Selection: Sendable {
 public enum SelectionOverlay {
     /// Covers every display with its frozen image and returns what the user picked, or nil
     /// when they press Escape.
-    public static func present(mode: SelectionMode, displays: [FrozenDisplay], windows: [WindowTarget]) async -> Selection? {
-        displays.first.map { .area($0.frame, display: $0) }
+    ///
+    /// `initialArea` (AppKit global points) opens with that selection already drawn and
+    /// adjustable: drag to move it, drag a handle to resize, Return or double-click to confirm.
+    public static func present(
+        mode: SelectionMode, displays: [FrozenDisplay], windows: [WindowTarget], initialArea: CGRect? = nil
+    ) async -> Selection? {
+        await OverlaySession.run(
+            mode: mode, displays: displays, windows: windows, initialArea: initialArea, pointer: NSEvent.mouseLocation
+        )
     }
 }
