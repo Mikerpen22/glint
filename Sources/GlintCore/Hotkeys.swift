@@ -55,6 +55,7 @@ public struct KeyCombo: Codable, Hashable, Sendable {
 
 public enum HotkeyAction: String, CaseIterable, Codable, Sendable {
     case captureArea
+    case capturePreviousArea
     case captureWindow
     case captureFullscreen
     case captureText
@@ -63,6 +64,7 @@ public enum HotkeyAction: String, CaseIterable, Codable, Sendable {
     public var title: String {
         switch self {
         case .captureArea: "Capture Area"
+        case .capturePreviousArea: "Capture Previous Area"
         case .captureWindow: "Capture Window"
         case .captureFullscreen: "Capture Fullscreen"
         case .captureText: "Capture Text"
@@ -73,6 +75,7 @@ public enum HotkeyAction: String, CaseIterable, Codable, Sendable {
     public var symbolName: String {
         switch self {
         case .captureArea: "rectangle.dashed"
+        case .capturePreviousArea: "repeat"
         case .captureWindow: "macwindow"
         case .captureFullscreen: "display"
         case .captureText: "text.viewfinder"
@@ -89,7 +92,7 @@ public enum HotkeyAction: String, CaseIterable, Codable, Sendable {
         case .captureFullscreen: return KeyCombo(keyCode: kVK_ANSI_3, modifiers: modifiers)
         case .recordScreen: return KeyCombo(keyCode: kVK_ANSI_5, modifiers: modifiers)
         case .captureText: return KeyCombo(keyCode: kVK_ANSI_2, modifiers: modifiers)
-        case .captureWindow: return nil
+        case .capturePreviousArea, .captureWindow: return nil
         }
     }
 }

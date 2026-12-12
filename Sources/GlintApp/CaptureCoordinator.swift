@@ -18,6 +18,8 @@ final class CaptureCoordinator {
 
     let preferences: Preferences
     private var phase = Phase.idle
+    /// The last area screenshot's rect, offered again by Capture Previous Area.
+    private var previousArea: CGRect?
     private var statusMenu: StatusMenu?
 
     private(set) lazy var quickAccess = QuickAccess(
@@ -88,6 +90,7 @@ final class CaptureCoordinator {
         do {
             switch action {
             case .captureArea: try await screenshot(.area)
+            case .capturePreviousArea: try await screenshot(.area, startingFrom: previousArea)
             case .captureWindow: try await screenshot(.window)
             case .captureFullscreen: try await captureFullscreen()
             case .captureText: try await recognizeText()
@@ -98,10 +101,10 @@ final class CaptureCoordinator {
         }
     }
 
-    private func select(_ mode: SelectionMode) async throws -> Selection? {
+    private func select(_ mode: SelectionMode, startingFrom initialArea: CGRect? = nil) async throws -> Selection? {
         let windows = ScreenCapturer.windowTargets()
         let displays = try await ScreenCapturer.freezeDisplays()
-        return await SelectionOverlay.present(mode: mode, displays: displays, windows: windows)
+        return await SelectionOverlay.present(mode: mode, displays: displays, windows: windows, initialArea: initialArea)
     }
 
     private func screenshot(for selection: Selection) async throws -> Screenshot? {
@@ -113,8 +116,11 @@ final class CaptureCoordinator {
         }
     }
 
-    private func screenshot(_ mode: SelectionMode) async throws {
-        guard let selection = try await select(mode), let shot = try await screenshot(for: selection) else { return }
+    private func screenshot(_ mode: SelectionMode, startingFrom initialArea: CGRect? = nil) async throws {
+        guard let selection = try await select(mode, startingFrom: initialArea),
+              let shot = try await screenshot(for: selection)
+        else { return }
+        if case let .area(rect, _) = selection { previousArea = rect }
         deliver(shot)
     }
 

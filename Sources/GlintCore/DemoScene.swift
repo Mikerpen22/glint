@@ -80,7 +80,10 @@ public enum DemoScene {
             CGColor(srgbRed: 0.10, green: 0.20, blue: 0.52, alpha: 1),
         ] as CFArray
         let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: colors, locations: [0, 0.55, 1])!
-        context.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: size.width * 0.3, y: size.height), options: [])
+        context.drawLinearGradient(
+            gradient, start: .zero, end: CGPoint(x: size.width * 0.3, y: size.height),
+            options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+        )
     }
 
     private static func drawMenuBar(in context: CGContext, size: CGSize) {
