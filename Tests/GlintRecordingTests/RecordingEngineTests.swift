@@ -67,16 +67,23 @@ struct RecordingSessionTests {
         let area = CGRect(x: screen.frame.midX - 120, y: screen.frame.midY - 80, width: 240, height: 160)
         let session = RecordingSession(area: area, display: display, preferences: preferences)
 
-        var started: Date?
-        let run = Task { try await session.run { started = $0 } }
+        let (starts, onStart) = AsyncStream.makeStream(of: Date.self)
+        let run = Task {
+            defer { onStart.finish() }
+            return try await session.run { onStart.yield($0) }
+        }
         session.request(.start)
         session.request(.skip)
-        try await Task.sleep(for: .seconds(1.5))
+        // A stop before the first frame is a cancel by design, and a cold runner can take
+        // seconds to start capturing, so stop only once the session reports it started.
+        var startIterator = starts.makeAsyncIterator()
+        let started = await startIterator.next(isolation: #isolation)
+        try #require(started != nil, "the session never started capturing")
+        try await Task.sleep(for: .seconds(1))
         session.request(.stop)
         let recording = try #require(try await run.value)
         defer { try? FileManager.default.removeItem(at: recording.fileURL) }
 
-        #expect(started != nil)
         #expect(recording.fileURL.path().hasPrefix(RecordingFile.folder(for: preferences).path()))
         #expect(recording.duration > 0.5)
         #expect(recording.pixelSize == CGSize(width: 240 * screen.backingScaleFactor, height: 160 * screen.backingScaleFactor))
