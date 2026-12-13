@@ -53,13 +53,12 @@ public enum DemoScene {
 
     /// Covers `screen` with the synthetic desktop at `level`, so snapshots of Glint's UI never
     /// contain anyone's real screen. The windows ignore the mouse, so the person using this Mac
-    /// can keep working. `coversMenuBar` also hides the real menu bar and its status items.
-    public static func backdrop(on screen: NSScreen, level: NSWindow.Level, coversMenuBar: Bool = false) -> [NSWindow] {
+    /// can keep working. `coversSystemBars` also hides the real menu bar, its status items and the Dock.
+    public static func backdrop(on screen: NSScreen, level: NSWindow.Level, coversSystemBars: Bool = false) -> [NSWindow] {
         let display = make(on: screen).display
-        let menuBarHeight = screen.frame.maxY - screen.visibleFrame.maxY
-        let menuBar = CGRect(x: screen.frame.minX, y: screen.visibleFrame.maxY, width: screen.frame.width, height: menuBarHeight)
-        let aboveMenuBar = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
-        let regions = [(screen.frame, level)] + (coversMenuBar ? [(menuBar, aboveMenuBar)] : [])
+        let aboveSystemBars = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
+        let bars = coversSystemBars ? systemBars(frame: screen.frame, visible: screen.visibleFrame) : []
+        let regions = [(screen.frame, level)] + bars.map { ($0, aboveSystemBars) }
         return regions.compactMap { frame, level in
             display.crop(frame).map { image in
                 let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
@@ -72,6 +71,17 @@ public enum DemoScene {
                 return window
             }
         }
+    }
+
+    /// The strips of `frame` outside `visible`: the menu bar on top, and the Dock on whichever side
+    /// it sits when it isn't hidden.
+    static func systemBars(frame: CGRect, visible: CGRect) -> [CGRect] {
+        [
+            CGRect(x: frame.minX, y: visible.maxY, width: frame.width, height: frame.maxY - visible.maxY),
+            CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: visible.minY - frame.minY),
+            CGRect(x: frame.minX, y: visible.minY, width: visible.minX - frame.minX, height: visible.height),
+            CGRect(x: visible.maxX, y: visible.minY, width: frame.maxX - visible.maxX, height: visible.height),
+        ].filter { $0.width > 0 && $0.height > 0 }
     }
 
     private struct WindowSpec {

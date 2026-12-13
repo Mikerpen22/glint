@@ -41,7 +41,7 @@ public enum BubbleDemo {
             return false
         }
         // Above normal windows, so the person's own windows never end up in the screenshot.
-        retained = [bubble] + DemoScene.backdrop(on: screen, level: .floating)
+        retained = [bubble] + DemoScene.backdrop(on: screen, level: .floating, coversSystemBars: true)
         return true
     }
 

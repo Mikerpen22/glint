@@ -125,7 +125,7 @@ public enum ShellDemo {
     /// anyone's screen.
     private static func showBackdrop(on screen: NSScreen) {
         let belowCards = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue - 1)
-        backdrops = DemoScene.backdrop(on: screen, level: belowCards, coversMenuBar: true)
+        backdrops = DemoScene.backdrop(on: screen, level: belowCards, coversSystemBars: true)
     }
 }
 

@@ -67,6 +67,26 @@ struct FrozenDisplayTests {
     }
 }
 
+struct DemoSceneTests {
+    private let frame = CGRect(x: 0, y: 0, width: 1920, height: 1080)
+
+    @Test func backdropsCoverTheMenuBarAndABottomDock() {
+        let visible = CGRect(x: 0, y: 70, width: 1920, height: 973)
+        #expect(DemoScene.systemBars(frame: frame, visible: visible) == [
+            CGRect(x: 0, y: 1043, width: 1920, height: 37),
+            CGRect(x: 0, y: 0, width: 1920, height: 70),
+        ])
+    }
+
+    @Test func backdropsCoverADockOnTheLeft() {
+        let visible = CGRect(x: 64, y: 0, width: 1856, height: 1043)
+        #expect(DemoScene.systemBars(frame: frame, visible: visible) == [
+            CGRect(x: 0, y: 1043, width: 1920, height: 37),
+            CGRect(x: 0, y: 0, width: 64, height: 1043),
+        ])
+    }
+}
+
 struct WindowTargetTests {
     @Test func topmostPicksTheFrontWindowUnderThePoint() {
         let front = WindowTarget(id: 1, frame: CGRect(x: 50, y: 50, width: 100, height: 100), appName: "A", title: "")
