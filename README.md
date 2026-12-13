@@ -35,6 +35,7 @@ The defaults leave macOS's own ⇧⌘3/4/5 alone. To use those keys for Glint, t
 Scripts/build.sh      # generates Glint.xcodeproj and builds build/DerivedData/.../Glint.app
 Scripts/run.sh        # builds and launches; log at build/glint.log
 swift test            # unit tests
+Scripts/verify.sh     # drives every user flow against a synthetic window and checks the files, clipboard and video
 ```
 
 To work in Xcode, run `xcodegen generate` and open `Glint.xcodeproj`. The project file is generated, so it is not committed.
