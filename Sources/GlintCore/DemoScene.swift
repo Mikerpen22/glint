@@ -106,12 +106,26 @@ public enum DemoScene {
         ]
     }
 
+    /// App Store art puts captures on an orange canvas, where the purple wallpaper (and the glass
+    /// that picks it up) clashes. `Scripts/store-shots.sh` sets this for a dark, warm desktop.
+    private static let isStorePalette: Bool = {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["GLINT_DEMO_PALETTE"] == "store"
+        #else
+        false
+        #endif
+    }()
+
     private static func drawWallpaper(in context: CGContext, size: CGSize) {
-        let colors = [
+        let colors = (isStorePalette ? [
+            CGColor(srgbRed: 0.40, green: 0.17, blue: 0.06, alpha: 1),
+            CGColor(srgbRed: 0.14, green: 0.07, blue: 0.05, alpha: 1),
+            CGColor(srgbRed: 0.05, green: 0.04, blue: 0.04, alpha: 1),
+        ] : [
             CGColor(srgbRed: 0.98, green: 0.55, blue: 0.33, alpha: 1),
             CGColor(srgbRed: 0.55, green: 0.32, blue: 0.75, alpha: 1),
             CGColor(srgbRed: 0.10, green: 0.20, blue: 0.52, alpha: 1),
-        ] as CFArray
+        ]) as CFArray
         let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: colors, locations: [0, 0.55, 1])!
         context.drawLinearGradient(
             gradient, start: .zero, end: CGPoint(x: size.width * 0.3, y: size.height),
@@ -230,7 +244,8 @@ public enum DemoScene {
         for (index, value) in values.enumerated() {
             let x = rect.minX + CGFloat(index) * rect.width / CGFloat(values.count)
             let bar = CGRect(x: x, y: rect.minY, width: barWidth, height: chartHeight * value)
-            context.setFillColor(CGColor(srgbRed: 0, green: 0.48, blue: 1, alpha: index == 5 ? 1 : 0.35))
+            let tint = isStorePalette ? CGColor(srgbRed: 1, green: 0.58, blue: 0, alpha: 1) : CGColor(srgbRed: 0, green: 0.48, blue: 1, alpha: 1)
+            context.setFillColor(tint.copy(alpha: index == 5 ? 1 : 0.35) ?? tint)
             context.addPath(CGPath(roundedRect: bar, cornerWidth: 6, cornerHeight: 6, transform: nil))
             context.fillPath()
         }

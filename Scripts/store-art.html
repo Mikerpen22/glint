@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!-- The Mac App Store screenshots. Scripts/store-shots.sh captures the demo states into
+     build/appstore/raw and renders each slide (#1 to #7) at 1440×900, scale 2, in headless Chrome. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1440px; height: 900px; overflow: hidden; }
+  body { font-family: system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  section { position: relative; width: 1440px; height: 900px; overflow: hidden; display: none; }
+  section:target { display: block; }
+  .orange { background: radial-gradient(circle at 76% 42%, #FFB347 0%, #FF8C00 38%, #E05A00 80%); color: #141414; }
+  .black { background: radial-gradient(circle at 30% 45%, #2A1608 0%, #0B0A0A 62%); color: #F5F5F7; }
+  h1 { position: absolute; font-weight: 900; font-size: 120px; line-height: 1.0; white-space: nowrap; }
+  em { font-style: normal; }
+  .orange em { color: #fff; }
+  .black em { color: #FF9F0A; }
+  img { position: absolute; display: block; }
+  .shot { border-radius: 24px; }
+  .orange .shot { box-shadow: 0 50px 90px rgba(110, 35, 0, .45), 0 8px 22px rgba(110, 35, 0, .22); }
+  .orange .window { filter: drop-shadow(0 46px 60px rgba(110, 35, 0, .45)); }
+  .black .window { filter: drop-shadow(0 50px 70px rgba(0, 0, 0, .8)); }
+  .area { object-view-box: inset(800px 280px 150px 2060px); }
+  .drag { object-view-box: inset(250px 890px 610px 1150px); }
+  .fan { object-view-box: inset(600px 0 960px 3420px); }
+  .cards { object-view-box: inset(1110px 3080px 0 0); }
+  .gif { object-view-box: inset(1490px 3220px 0 0); }
+
+  /* Glint's own selection chrome and markup, drawn as the playful layer. */
+  .selection { position: absolute; border: 3px solid #141414; }
+  .selection i { position: absolute; width: 16px; height: 16px; background: #fff; border: 3px solid #141414; border-radius: 4px; }
+  .selection i:nth-child(1) { left: -10px; top: -10px; }
+  .selection i:nth-child(2) { right: -10px; top: -10px; }
+  .selection i:nth-child(3) { left: -10px; bottom: -10px; }
+  .selection i:nth-child(4) { right: -10px; bottom: -10px; }
+  .readout { position: absolute; right: 0; bottom: -54px; padding: 7px 14px; border-radius: 99px; font-weight: 600; font-size: 20px; font-variant-numeric: tabular-nums; background: rgba(20, 20, 20, .88); color: #fff; }
+  svg.arrow { position: absolute; overflow: visible; }
+  .features { position: absolute; left: 96px; top: 430px; width: 760px; display: flex; flex-wrap: wrap; gap: 14px 34px; font-weight: 700; font-size: 36px; color: rgba(245, 245, 247, .9); }
+  .features b { font-weight: 700; color: #FF9F0A; }
+</style>
+</head>
+<body>
+
+<section id="1" class="orange">
+  <h1 style="left:96px; top:210px">Capture<br><em>anything.</em></h1>
+  <div class="selection" style="left:84px; top:330px; width:580px; height:136px"><i></i><i></i><i></i><i></i><span class="readout">580 × 136</span></div>
+  <img class="shot area" src="../build/appstore/raw/area.png" style="width:640px; left:730px; top:170px; transform: rotate(2.5deg)">
+  <img src="../build/icon/Default.png" style="width:120px; left:88px; bottom:80px">
+</section>
+
+<section id="2" class="orange">
+  <h1 style="left:96px; top:110px">Drop it on<br><em>any window.</em></h1>
+  <img class="shot drag" src="../build/appstore/raw/drag.png" style="width:780px; left:600px; top:360px; transform: rotate(-2deg)">
+  <img class="shot fan" src="../build/appstore/raw/fan.png" style="width:280px; left:200px; top:400px; transform: rotate(3deg)">
+  <svg class="arrow" style="left:0; top:0" width="10" height="10"><line x1="500" y1="580" x2="838" y2="540" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M830 512 L 880 535 L 836 568 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg>
+</section>
+
+<section id="3" class="black">
+  <img class="window" src="../build/appstore/raw/editor.png" style="width:820px; left:70px; top:120px; transform: rotate(-2deg)">
+  <h1 style="left:960px; top:230px">Say it<br>with<br><em>arrows.</em></h1>
+  <svg class="arrow" style="left:860px; top:600px" width="10" height="10"><line x1="150" y1="60" x2="10" y2="-60" stroke="#FF9F0A" stroke-width="12" stroke-linecap="round"/><path d="M-6 -78 L 44 -58 L 4 -28 Z" fill="#FF9F0A" stroke="#FF9F0A" stroke-width="6" stroke-linejoin="round"/></svg>
+</section>
+
+<section id="4" class="orange">
+  <h1 style="left:96px; top:200px">Drag it<br><em>anywhere.</em></h1>
+  <img class="shot cards" src="../build/appstore/raw/cards.png" style="width:480px; left:820px; top:120px; transform: rotate(2.5deg)">
+  <svg class="arrow" style="left:0; top:0" width="10" height="10"><line x1="840" y1="560" x2="640" y2="500" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M658 474 L 604 490 L 644 528 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg>
+</section>
+
+<section id="5" class="orange">
+  <img class="shot gif" src="../build/appstore/raw/gif.png" style="width:500px; left:230px; top:150px; transform: rotate(-2.5deg)">
+  <h1 style="left:900px; top:230px">Record it<br><em>as a GIF.</em></h1>
+</section>
+
+<section id="6" class="orange">
+  <h1 style="left:96px; top:210px">Keep it<br><em>on top.</em></h1>
+  <img class="window" src="../build/appstore/raw/pin.png" style="width:700px; left:640px; top:170px; transform: rotate(3deg)">
+</section>
+
+<section id="7" class="black">
+  <h1 style="left:96px; top:120px">Nothing leaves<br><em>your Mac.</em></h1>
+  <div class="features">
+    <span>Area</span><span>Window</span><span>Full screen</span><span>Copy text</span><span>Pin</span><span>Arrows</span><span>Shapes</span><span>Text</span><span>Pen</span><span>Highlighter</span><span>Step counters</span><span>Pixelate</span><span>Spotlight</span><span>Crop</span><span>Backgrounds</span><span>MP4</span><span>GIF</span><span>Click highlights</span><span>System audio</span><span>Microphone</span><b>Free and open source</b>
+  </div>
+  <img class="window" src="../build/appstore/raw/welcome.png" style="width:450px; left:920px; top:330px; transform: rotate(2.5deg)">
+</section>
+
+</body>
+</html>
