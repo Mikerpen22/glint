@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import Carbon.HIToolbox
 import GlintCore
@@ -112,3 +113,4 @@ enum EditorJourney {
         v.check("\(label) markup has its head at the drag's end", expected: "head at least twice as wide as the tail", observed: String(format: "head %.0f px, tail %.0f px", head, tail), head >= 2 * max(tail, 1))
     }
 }
+#endif

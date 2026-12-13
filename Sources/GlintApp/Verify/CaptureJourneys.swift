@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import Carbon.HIToolbox
 import GlintCore
@@ -152,3 +153,4 @@ enum CaptureJourneys {
         v.check("preview card shown at the bottom-left", expected: "a card within 60 pt of the corner", observed: observed, nearCorner)
     }
 }
+#endif

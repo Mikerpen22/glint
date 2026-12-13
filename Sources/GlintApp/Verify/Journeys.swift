@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import GlintCore
 
@@ -79,3 +80,4 @@ enum VerifyRun {
         FileHandle.standardOutput.write(Data(lines.joined(separator: "\n").appending("\n").utf8))
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import Carbon.HIToolbox
 import GlintBubble
@@ -88,3 +89,4 @@ enum AppJourneys {
         v.check("⌘W closes Settings", expected: "closed", observed: closed == nil ? "still open" : "closed", closed != nil)
     }
 }
+#endif

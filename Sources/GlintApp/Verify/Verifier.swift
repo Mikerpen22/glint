@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import GlintCore
 import GlintShell
@@ -298,3 +299,4 @@ final class ClipboardSnapshot {
         return true
     }
 }
+#endif

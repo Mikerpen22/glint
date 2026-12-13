@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import ImageIO
 
@@ -188,3 +189,4 @@ extension Verifier {
         return (low...max(low, min(to, pixels.height - 1))).first { matches(pixels.color(x: column, y: $0)) }
     }
 }
+#endif

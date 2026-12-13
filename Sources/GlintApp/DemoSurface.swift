@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import GlintBubble
 import GlintCore
@@ -110,3 +111,4 @@ enum DemoSurface: String, CaseIterable {
         }
     }
 }
+#endif

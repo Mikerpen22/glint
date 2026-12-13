@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import Carbon.HIToolbox
 import GlintCore
@@ -124,3 +125,4 @@ enum CardJourneys {
 
     static func percent(_ fraction: Double) -> String { String(format: "%.1f%%", fraction * 100) }
 }
+#endif

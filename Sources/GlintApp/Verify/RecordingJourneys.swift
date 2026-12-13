@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import AVFoundation
 import Carbon.HIToolbox
@@ -127,3 +128,4 @@ enum RecordingJourneys {
         v.control("\(label) stall check rejects a repeated frame", rejectedBy: "repeated frame") { judgeStalls([0] + Array(steps.dropFirst()), "repeated frame") }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import GlintCore
 
@@ -102,3 +103,4 @@ final class InputDriver {
         return time
     }
 }
+#endif

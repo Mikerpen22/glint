@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import GlintCore
 import GlintShell
@@ -53,3 +54,4 @@ enum OnboardingJourney {
         step.map { "\($0)" } ?? "closed"
     }
 }
+#endif
