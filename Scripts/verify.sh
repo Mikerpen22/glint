@@ -6,7 +6,7 @@
 # Glint's overlay and the fixture appear on screen while it runs. Real input that could change a
 # journey's outcome makes it INCONCLUSIVE, and an inconclusive journey runs once more.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 out=build/verify
 limit=90
 
