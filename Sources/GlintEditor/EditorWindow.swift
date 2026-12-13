@@ -10,7 +10,7 @@ final class EditorWindowController: NSObject, NSWindowDelegate, NSToolbarDelegat
     /// Wide enough for the whole toolbar between the traffic lights and the right edge.
     private static let minimumSize = CGSize(width: 920, height: 560)
 
-    let window: NSWindow
+    let window: EditorWindow
     let model: EditorModel
     private let canvas: CanvasView
 
@@ -29,7 +29,7 @@ final class EditorWindowController: NSObject, NSWindowDelegate, NSToolbarDelegat
     private init(screenshot: Screenshot, preferences: Preferences, onUpdate: @escaping (Screenshot) -> Void) {
         model = EditorModel(screenshot: screenshot, preferences: preferences, onUpdate: onUpdate)
         canvas = CanvasView(model: model)
-        window = NSWindow(
+        window = EditorWindow(
             contentRect: Self.initialFrame(for: screenshot.pointSize),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false
@@ -56,6 +56,7 @@ final class EditorWindowController: NSObject, NSWindowDelegate, NSToolbarDelegat
         content.sizingOptions = []
         window.contentView = content
         window.initialFirstResponder = canvas
+        window.canvas = canvas
     }
 
     private func focus() {
@@ -94,5 +95,15 @@ final class EditorWindowController: NSObject, NSWindowDelegate, NSToolbarDelegat
         item.view = NSHostingView(rootView: EditorToolbar(model: model))
         item.isBordered = false
         return item
+    }
+}
+
+/// Routes ⌘ shortcuts to the canvas before the view hierarchy sees them, since an
+/// accessory app has no menu bar to deliver them.
+final class EditorWindow: NSWindow {
+    weak var canvas: CanvasView?
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        canvas?.handleShortcut(event) == true || super.performKeyEquivalent(with: event)
     }
 }

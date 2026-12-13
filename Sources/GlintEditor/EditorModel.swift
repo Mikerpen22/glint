@@ -29,7 +29,8 @@ final class EditorModel {
     @ObservationIgnored private let preferences: Preferences
     @ObservationIgnored private let onUpdate: (Screenshot) -> Void
     @ObservationIgnored private var toolBeforeCrop = Tool.arrow
-    @ObservationIgnored private var lastBackdrop = Backdrop()
+    /// The last background settings, restored when the background is turned back on.
+    @ObservationIgnored private(set) var lastBackdrop = Backdrop()
     @ObservationIgnored private var feedbackReset: Task<Void, Never>?
 
     init(screenshot: Screenshot, preferences: Preferences, onUpdate: @escaping (Screenshot) -> Void) {
@@ -147,6 +148,7 @@ final class EditorModel {
         guard canUndo else { return }
         history = history.undone()
         dropStaleSelection()
+        resetCropDraft()
     }
 
     func redo() {
@@ -154,6 +156,7 @@ final class EditorModel {
         guard canRedo else { return }
         history = history.redone()
         dropStaleSelection()
+        resetCropDraft()
     }
 
     /// Restyles the selection: in place while its text is being typed, as an undo step
@@ -166,6 +169,11 @@ final class EditorModel {
         } else if preview == nil {
             commit(updated)
         }
+    }
+
+    /// Undo while cropping must not let Return re-apply a crop from before the undo.
+    private func resetCropDraft() {
+        if cropDraft != nil { cropDraft = markup.crop ?? imageBounds }
     }
 
     private func dropStaleSelection() {
@@ -232,6 +240,7 @@ final class EditorModel {
     // MARK: Backdrop
 
     func toggleBackdrop() {
+        endTextEditing()
         if markup.backdrop == nil {
             commit(markup.with(backdrop: lastBackdrop))
         }
@@ -239,12 +248,14 @@ final class EditorModel {
     }
 
     func setBackdrop(_ backdrop: Backdrop?) {
+        endTextEditing()
         if let backdrop { lastBackdrop = backdrop }
         commit(markup.with(backdrop: backdrop))
     }
 
     /// Live padding while the slider moves; `commitPreview` makes it one undo step.
     func previewBackdrop(_ backdrop: Backdrop) {
+        endTextEditing()
         lastBackdrop = backdrop
         preview = history.present.with(backdrop: backdrop)
     }
@@ -285,6 +296,7 @@ final class EditorModel {
     private func flattenedScreenshot() -> Screenshot? {
         endTextEditing()
         applyCrop()
+        commitPreview()
         guard let image = flattened() else { return nil }
         return Screenshot(image: image, scale: screenshot.scale, createdAt: screenshot.createdAt, id: screenshot.id, fileURL: fileURL)
     }

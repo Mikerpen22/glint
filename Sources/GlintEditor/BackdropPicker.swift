@@ -4,7 +4,6 @@ import SwiftUI
 /// Picks the background gradient and padding. The first swatch removes the background.
 struct BackdropPicker: View {
     let model: EditorModel
-    @State private var padding: CGFloat = 0
 
     private var backdrop: Backdrop? { model.markup.backdrop }
 
@@ -19,7 +18,7 @@ struct BackdropPicker: View {
                 }
                 ForEach(BackdropPreset.allCases, id: \.self) { preset in
                     swatch(isSelected: backdrop?.preset == preset, help: preset.rawValue.capitalized) {
-                        model.setBackdrop((backdrop ?? Backdrop()).with(preset: preset))
+                        model.setBackdrop((backdrop ?? model.lastBackdrop).with(preset: preset))
                     } content: {
                         RoundedRectangle(cornerRadius: 7).fill(LinearGradient(
                             colors: preset.colors.map { Color(cgColor: $0) }, startPoint: .topLeading, endPoint: .bottomTrailing
@@ -29,12 +28,8 @@ struct BackdropPicker: View {
             }
             HStack(spacing: 10) {
                 Image(systemName: "square.dashed").foregroundStyle(.secondary)
-                Slider(value: $padding, in: Backdrop.paddingRange) { editing in
+                Slider(value: paddingBinding, in: Backdrop.paddingRange) { editing in
                     if !editing { model.commitPreview() }
-                }
-                .onChange(of: padding) { _, value in
-                    guard let backdrop, backdrop.padding != value else { return }
-                    model.previewBackdrop(backdrop.with(padding: value))
                 }
                 Image(systemName: "square.dashed.inset.filled").foregroundStyle(.secondary)
             }
@@ -43,7 +38,17 @@ struct BackdropPicker: View {
         }
         .padding(14)
         .frame(width: 290)
-        .onAppear { padding = backdrop?.padding ?? Backdrop().padding }
+        .onDisappear { model.commitPreview() }
+    }
+
+    /// Reads straight from the markup so undo and preset changes always show the real value.
+    private var paddingBinding: Binding<CGFloat> {
+        Binding {
+            backdrop?.padding ?? model.lastBackdrop.padding
+        } set: { value in
+            guard let backdrop, backdrop.padding != value else { return }
+            model.previewBackdrop(backdrop.with(padding: value))
+        }
     }
 
     private func swatch(isSelected: Bool, help: String, action: @escaping () -> Void, @ViewBuilder content: () -> some View) -> some View {

@@ -4,7 +4,9 @@ import AppKit
 /// annotation live, outline and all, so typing looks exactly like the result. The text view
 /// only supplies the caret, selection and input handling.
 final class TextEditorView: NSTextView {
+    /// NSText only reports end-of-editing after a change, so Escape ends it explicitly.
     override func cancelOperation(_ sender: Any?) {
+        (superview as? CanvasView)?.model.endTextEditing()
         window?.makeFirstResponder(superview)
     }
 }

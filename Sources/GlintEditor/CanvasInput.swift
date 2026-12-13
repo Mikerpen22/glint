@@ -163,11 +163,10 @@ extension CanvasView {
         }
     }
 
-    /// The window has no menu bar to route shortcuts through, so the canvas handles them.
-    override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        guard event.window === window, event.modifierFlags.contains(.command), let key = event.charactersIgnoringModifiers?.lowercased() else {
-            return super.performKeyEquivalent(with: event)
-        }
+    /// The app has no menu bar to route shortcuts through, so `EditorWindow` hands every
+    /// key equivalent here first. Returns false for anything it doesn't handle.
+    func handleShortcut(_ event: NSEvent) -> Bool {
+        guard event.modifierFlags.contains(.command), let key = event.charactersIgnoringModifiers?.lowercased() else { return false }
         let shift = event.modifierFlags.contains(.shift)
         if model.editingTextID != nil, let action = Self.textActions[key] {
             return NSApp.sendAction(action, to: nil, from: self)
@@ -177,7 +176,7 @@ extension CanvasView {
         case "c": model.copy()
         case "s": model.save()
         case "w": window?.performClose(nil)
-        default: return super.performKeyEquivalent(with: event)
+        default: return false
         }
         return true
     }

@@ -94,4 +94,28 @@ struct EditorModelTests {
         #expect((updates[1].image.width, updates[1].image.height) == (80, 60))
         #expect(model.feedback == .saved)
     }
+
+    @Test func backdropChangesKeepTextBeingTyped() {
+        let model = makeModel()
+        model.setBackdrop(Backdrop())
+        model.beginText(at: CGPoint(x: 10, y: 40))
+        model.updateText("Hi")
+        model.previewBackdrop(Backdrop(padding: 100))
+        model.commitPreview()
+        #expect(model.editingTextID == nil)
+        #expect(model.markup.annotations.count == 1)
+        #expect(model.markup.backdrop?.padding == 100)
+    }
+
+    @Test func undoWhileCroppingDoesNotReapplyTheUndoneCrop() {
+        let model = makeModel()
+        model.selectTool(.crop)
+        model.updateCropDraft(CGRect(x: 0, y: 0, width: 40, height: 30))
+        model.applyCrop()
+        model.selectTool(.crop)
+        model.undo()
+        model.applyCrop()
+        #expect(model.markup.crop == nil)
+        #expect(model.history.canRedo)
+    }
 }

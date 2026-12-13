@@ -89,6 +89,13 @@ final class CanvasView: NSView {
         needsLayout = true
     }
 
+    /// SwiftUI adds the canvas to the window after the window opens, so it takes focus
+    /// here rather than when the window is shown.
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        window?.makeFirstResponder(self)
+    }
+
     override func layout() {
         super.layout()
         syncTextEditor()
