@@ -22,25 +22,29 @@ A native macOS app for screenshots and screen recordings. It lives in the menu b
 
 The defaults leave macOS's own ⇧⌘3/4/5 alone. To use those keys for Glint, turn the system shortcuts off in System Settings › Keyboard › Keyboard Shortcuts › Screenshots, then record them in Glint's Settings › Shortcuts.
 
-## Requirements
+## Privacy
 
-- macOS 26 or later
-- Xcode 26 or later (built with Xcode 27.2, Swift 6.4)
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen) to generate the Xcode project: `brew install xcodegen`
-- An Apple Development signing identity. The team is set in `project.yml` (`DEVELOPMENT_TEAM`); change it to your own to build on another account. A stable signature keeps the Screen Recording permission across rebuilds.
+Captures never leave your Mac. Glint has no network code, analytics or crash reporting. See [SECURITY.md](SECURITY.md).
 
-## Build and run
+## Install
+
+You need macOS 26 or later on Apple silicon, Xcode 26 or later, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```bash
-Scripts/build.sh      # generates Glint.xcodeproj and builds build/DerivedData/.../Glint.app
-Scripts/run.sh        # builds and launches; log at build/glint.log
-swift test            # unit tests
+git clone https://github.com/Mikerpen22/glint.git && cd glint
+Scripts/install.sh    # builds a Release copy into /Applications/Glint.app and opens it
+```
+
+On first launch Glint asks for Screen Recording permission. Grant it in System Settings › Privacy & Security › Screen & System Audio Recording, then reopen Glint. Builds are signed ad hoc, and macOS forgets an ad hoc app's permission each time it is rebuilt. To keep the permission, sign with your own team in `App/Local.xcconfig` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+## Develop
+
+```bash
+Scripts/run.sh        # builds a Debug copy and launches it; log at build/glint.log
+Scripts/test.sh       # unit tests
 Scripts/verify.sh     # drives every user flow against a synthetic window and checks the files, clipboard and video
 ```
 
-To work in Xcode, run `xcodegen generate` and open `Glint.xcodeproj`. The project file is generated, so it is not committed.
+## License
 
-On first launch Glint asks for Screen Recording permission. Grant it in System Settings › Privacy & Security › Screen & System Audio Recording, then relaunch Glint.
-
-## For contributors
-
+[MIT](LICENSE)
