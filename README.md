@@ -4,7 +4,7 @@
 
 A native macOS app for screenshots and screen recordings. It lives in the menu bar, captures an area, a window or the whole screen, and gives you a floating preview to copy, save, annotate, pin or drag into any app. It is free, open source and keeps everything on your Mac.
 
-![The markup editor with an arrow, a text label, step counters and pixelate](docs/editor.png)
+![Selecting an area, then marking up the capture from its preview card](docs/capture.gif)
 
 - **Capture** an area, a window or the full screen. The screen freezes the moment you start, so open menus and tooltips stay in the shot and crops are pixel exact.
 - **Drag the capture bubble** onto any window to capture it, or click it for the capture actions. It floats on the edge of the screen.
@@ -13,6 +13,8 @@ A native macOS app for screenshots and screen recordings. It lives in the menu b
 - **Pin** any capture above every window.
 - **Copy text** from anything on screen with on-device OCR.
 - **Record** an area or a display to MP4 or GIF, with click highlights, system audio and microphone.
+
+![Opening the capture bubble, then dragging it onto a window to capture it](docs/bubble.gif)
 
 ## Shortcuts
 
