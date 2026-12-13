@@ -1,7 +1,7 @@
 import AppKit
 
-/// The app icon's mark (four viewfinder corners around a glint) as a template image, so the
-/// menu bar and the capture bubble carry the same symbol as the Dock.
+/// The app icon's mark (four viewfinder corners around a winking face) as a template image, so
+/// the menu bar and the capture bubble carry the same character as the app icon.
 public enum BrandGlyph {
     public static func image(size: CGFloat) -> NSImage {
         let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { rect in
@@ -28,25 +28,23 @@ public enum BrandGlyph {
             NSColor.black.setStroke()
             frame.stroke()
 
-            // Each quarter of the four-point star bows inward through two control points,
-            // matching the curve in the icon's glint.svg.
-            let center = CGPoint(x: rect.midX, y: rect.midY)
-            let reach = rect.width * 0.2
-            let star = NSBezierPath()
-            let tips = [CGPoint(x: 0, y: 1), CGPoint(x: 1, y: 0), CGPoint(x: 0, y: -1), CGPoint(x: -1, y: 0)]
-            star.move(to: CGPoint(x: center.x, y: center.y + reach))
-            for index in tips.indices {
-                let from = tips[index], to = tips[(index + 1) % tips.count]
-                func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: center.x + x * reach, y: center.y + y * reach) }
-                star.curve(
-                    to: point(to.x, to.y),
-                    controlPoint1: point(from.x * 0.36 + to.x * 0.1, from.y * 0.36 + to.y * 0.1),
-                    controlPoint2: point(from.x * 0.1 + to.x * 0.36, from.y * 0.1 + to.y * 0.36)
-                )
-            }
-            star.close()
+            // The icon's face (an open eye, a wink and a smile), laid out on a 36-point grid
+            // that matches the icon's art.
+            let unit = rect.width / 36
+            func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * unit, y: rect.maxY - y * unit) }
             NSColor.black.setFill()
-            star.fill()
+            NSBezierPath(ovalIn: NSRect(x: rect.minX + 10.8 * unit, y: rect.maxY - 20 * unit, width: 5.2 * unit, height: 6.8 * unit)).fill()
+            for (from, control, to, width) in [
+                (point(20.2, 17.2), point(22.8, 13.4), point(25.4, 17.2), 2.6 * unit),
+                (point(16.1, 23.2), point(18.1, 25.6), point(20.1, 23.2), 2.2 * unit),
+            ] {
+                let stroke = NSBezierPath()
+                stroke.lineWidth = width
+                stroke.lineCapStyle = .round
+                stroke.move(to: from)
+                stroke.curve(to: to, controlPoint: control)
+                stroke.stroke()
+            }
             return true
         }
         image.isTemplate = true

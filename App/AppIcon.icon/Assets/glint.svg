@@ -1,3 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <path transform="translate(512 512) scale(1.14) translate(-512 -512)" fill="#ffffff" d="M512 372 C526 462 562 498 652 512 C562 526 526 562 512 652 C498 562 462 526 372 512 C462 498 498 462 512 372 Z"/>
+  <path fill="#fff" d="M440 452 C443 474 450 481 472 484 C450 487 443 494 440 516 C437 494 430 487 408 484 C430 481 437 474 440 452 Z"/>
 </svg>

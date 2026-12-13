@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <g transform="translate(512 512) scale(1.14) translate(-512 -512)" fill="none" stroke="#ffffff" stroke-width="68" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M262 410 V330 a68 68 0 0 1 68 -68 H410"/>
-    <path d="M614 262 H694 a68 68 0 0 1 68 68 V410"/>
-    <path d="M762 614 V694 a68 68 0 0 1 -68 68 H614"/>
-    <path d="M410 762 H330 a68 68 0 0 1 -68 -68 V614"/>
-  </g>
-</svg>
