@@ -17,10 +17,10 @@ final class CardModel {
 
     var size: CGSize { CardStackLayout.cardSize(forPixelSize: item.pixelSize) }
 
-    /// The saved file, else a throwaway copy written as the drag starts. An edited capture
-    /// always gets a copy: the editor reports edits it has not written back to the file.
+    /// The saved file (edits are written back to it), else a throwaway copy written as the
+    /// drag starts.
     func dragFile(format: ImageFormat) -> URL? {
-        guard case let .screenshot(shot) = item, shot.fileURL == nil || revision > 0 else { return item.fileURL }
+        guard case let .screenshot(shot) = item, shot.fileURL == nil else { return item.fileURL }
         return try? Exporter.temporaryFile(for: shot, format: format)
     }
 

@@ -40,7 +40,7 @@ public enum Toast {
         current = (panel, Task {
             try? await Task.sleep(for: duration)
             guard !Task.isCancelled else { return }
-            NSAnimationContext.animate(.easeOut(duration: 0.25)) {
+            NSAnimationContext.animate(Motion.standard) {
                 panel.animator().alphaValue = 0
             } completion: {
                 panel.orderOut(nil)

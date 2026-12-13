@@ -34,6 +34,10 @@ struct GeneralSettingsView: View {
                 Toggle("Launch at login", isOn: Binding(get: { launchesAtLogin }, set: setLaunchAtLogin))
             }
         }
+        // The window lives as long as the app; approval happens over in System Settings.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            launchesAtLogin = SMAppService.mainApp.status == .enabled
+        }
     }
 
     private func chooseFolder() {

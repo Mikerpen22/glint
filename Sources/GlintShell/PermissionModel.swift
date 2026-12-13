@@ -5,13 +5,14 @@ struct PermissionSystem {
     var isGranted: () -> Bool
     var request: () -> Void
     var openSettings: () -> Void
+    /// macOS shows its own prompt once per app, ever, so this has to outlive the window.
+    var hasRequested: () -> Bool = { false }
+    var markRequested: () -> Void = {}
 }
 
 @Observable
 final class PermissionModel {
     private(set) var isGranted: Bool
-    /// macOS only shows its own prompt once; after that the button has to open Settings.
-    @ObservationIgnored private var hasRequested = false
     @ObservationIgnored private let system: PermissionSystem
 
     init(system: PermissionSystem) {
@@ -19,11 +20,12 @@ final class PermissionModel {
         isGranted = system.isGranted()
     }
 
+    /// The first press shows macOS's prompt; after that only Settings can grant access.
     func allow() {
-        if hasRequested {
+        if system.hasRequested() {
             system.openSettings()
         } else {
-            hasRequested = true
+            system.markRequested()
             system.request()
         }
     }

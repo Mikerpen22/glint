@@ -12,6 +12,8 @@ class FloatingPanel: NSPanel {
         isOpaque = false
         hasShadow = true
         hidesOnDeactivate = false
+        // Glint is never the active app while cards and pins float, so icon tooltips need this.
+        allowsToolTipsWhenApplicationIsInactive = true
         becomesKeyOnlyIfNeeded = true
         isReleasedWhenClosed = false
         animationBehavior = .none

@@ -42,9 +42,21 @@ public final class QuickAccess {
         arrange(entering: card.id)
     }
 
-    /// Swaps in a newer version of a card's item, matched by `id`, after it was edited.
+    /// Swaps in a newer version of a card's item, matched by `id`, after it was edited. A card
+    /// that already has a file keeps it, rewritten with the new pixels: an editor opened before
+    /// the card was saved doesn't know that file, and it must never keep the unmarked original.
     public func update(_ item: CaptureItem) {
         guard let card = cards.first(where: { $0.id == item.id }) else { return }
+        guard case let .screenshot(shot) = item, shot.fileURL == nil, let url = card.model.item.fileURL else {
+            return replace(card, with: item)
+        }
+        Task {
+            let resaved = try? await Exporter.save(shot.saved(at: url), in: preferences.saveFolder, format: preferences.imageFormat)
+            replace(card, with: .screenshot(resaved ?? shot))
+        }
+    }
+
+    private func replace(_ card: Card, with item: CaptureItem) {
         withAnimation(Motion.standard) { card.model.replace(with: item) }
         arrange()
     }

@@ -63,8 +63,13 @@ public enum ShellDemo {
         }
     }
 
-    private static let demoPreferences = UserDefaults(suiteName: "io.github.mikerpen22.glint.demo")
-        .map { Preferences(defaults: $0) }
+    /// Cleared per run, so a click in an earlier demo can't change what a snapshot shows.
+    private static let demoPreferences: Preferences? = {
+        let suite = "io.github.mikerpen22.glint.demo"
+        let defaults = UserDefaults(suiteName: suite)
+        defaults?.removePersistentDomain(forName: suite)
+        return defaults.map { Preferences(defaults: $0) }
+    }()
     private static var quickAccess: QuickAccess?
     private static var backdrops: [NSWindow] = []
 

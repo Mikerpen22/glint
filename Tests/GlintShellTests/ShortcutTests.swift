@@ -9,18 +9,34 @@ import Testing
 private let area = KeyCombo(keyCode: kVK_ANSI_4, modifiers: [.command, .shift])
 
 struct ShortcutInputTests {
-    private func input(_ keyCode: Int, _ modifiers: NSEvent.ModifierFlags, for action: HotkeyAction = .captureWindow) -> ShortcutInput {
-        ShortcutInput(keyCode: keyCode, modifiers: modifiers, for: action, bindings: [.captureArea: area])
+    private func input(
+        _ keyCode: Int,
+        _ modifiers: NSEvent.ModifierFlags,
+        for action: HotkeyAction = .captureWindow,
+        systemCombos: Set<KeyCombo> = []
+    ) -> ShortcutInput {
+        ShortcutInput(keyCode: keyCode, modifiers: modifiers, for: action, bindings: [.captureArea: area], systemCombos: systemCombos)
     }
 
-    @Test(arguments: [NSEvent.ModifierFlags.command, .option, .control])
-    func acceptsACommandOptionOrControlCombo(modifier: NSEvent.ModifierFlags) {
-        #expect(input(kVK_ANSI_W, modifier) == .assign(KeyCombo(keyCode: kVK_ANSI_W, modifiers: modifier)))
+    @Test(arguments: [NSEvent.ModifierFlags([.command, .shift]), [.command, .option], [.control], [.control, .option]])
+    func acceptsACommandOrControlCombo(modifiers: NSEvent.ModifierFlags) {
+        #expect(input(kVK_ANSI_W, modifiers) == .assign(KeyCombo(keyCode: kVK_ANSI_W, modifiers: modifiers)))
     }
 
-    @Test(arguments: [NSEvent.ModifierFlags(), .shift])
-    func refusesAComboWithoutOne(modifiers: NSEvent.ModifierFlags) {
+    /// Option and Shift alone type characters (⌥E starts an accent), so they can't be global.
+    @Test(arguments: [NSEvent.ModifierFlags(), .shift, .option, [.option, .shift]])
+    func refusesAComboWithoutCommandOrControl(modifiers: NSEvent.ModifierFlags) {
         #expect(input(kVK_ANSI_W, modifiers) == .needsModifier)
+    }
+
+    /// ⌘ alone is every app's Close, Quit, Copy…: pressing ⌘W out of habit must not bind it.
+    @Test func refusesCommandAlone() {
+        #expect(input(kVK_ANSI_W, .command) == .commandAlone)
+    }
+
+    @Test func refusesAShortcutMacOSHolds() {
+        let screenshot = KeyCombo(keyCode: kVK_ANSI_3, modifiers: [.command, .shift])
+        #expect(input(kVK_ANSI_3, [.command, .shift], systemCombos: [screenshot]) == .heldBySystem)
     }
 
     @Test func refusesAnotherActionsComboButNotItsOwn() {
@@ -55,9 +71,9 @@ struct ShortcutRecorderTests {
         let recorder = ShortcutRecorder(preferences: preferences)
 
         recorder.toggle(.captureWindow)
-        recorder.handle(keyCode: kVK_ANSI_W, modifiers: .command)
+        recorder.handle(keyCode: kVK_ANSI_W, modifiers: [.command, .option])
 
-        #expect(preferences.hotkeys[.captureWindow] == KeyCombo(keyCode: kVK_ANSI_W, modifiers: .command))
+        #expect(preferences.hotkeys[.captureWindow] == KeyCombo(keyCode: kVK_ANSI_W, modifiers: [.command, .option]))
         #expect(recorder.action == nil)
     }
 

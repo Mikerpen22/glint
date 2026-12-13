@@ -41,7 +41,11 @@ final class ShortcutRecorder {
 
     func handle(keyCode: Int, modifiers: NSEvent.ModifierFlags) {
         guard let action else { return }
-        switch ShortcutInput(keyCode: keyCode, modifiers: modifiers, for: action, bindings: preferences.hotkeys) {
+        let input = ShortcutInput(
+            keyCode: keyCode, modifiers: modifiers, for: action,
+            bindings: preferences.hotkeys, systemCombos: ShortcutInput.systemCombos()
+        )
+        switch input {
         case .cancel:
             stop()
         case .clear:
@@ -51,9 +55,13 @@ final class ShortcutRecorder {
             preferences.hotkeys = preferences.hotkeys.merging([action: combo]) { _, new in new }
             stop()
         case .needsModifier:
-            refuse("Add ⌘, ⌥ or ⌃")
+            refuse("Add ⌘ or ⌃")
+        case .commandAlone:
+            refuse("Add ⇧, ⌥ or ⌃")
         case let .takenBy(owner):
             refuse("Used by \(owner.title)")
+        case .heldBySystem:
+            refuse("Used by macOS")
         }
     }
 

@@ -5,13 +5,16 @@ import Testing
 struct PermissionModelTests {
     private final class System {
         var granted = false
+        var requested = false
         var calls: [String] = []
 
         var interface: PermissionSystem {
             PermissionSystem(
                 isGranted: { self.granted },
                 request: { self.calls.append("request") },
-                openSettings: { self.calls.append("settings") }
+                openSettings: { self.calls.append("settings") },
+                hasRequested: { self.requested },
+                markRequested: { self.requested = true }
             )
         }
     }
@@ -22,6 +25,14 @@ struct PermissionModelTests {
 
         model.allow()
         model.allow()
+
+        #expect(system.calls == ["request", "settings"])
+    }
+
+    @Test func aReopenedWindowGoesStraightToSettings() {
+        let system = System()
+        PermissionModel(system: system.interface).allow()
+        PermissionModel(system: system.interface).allow()
 
         #expect(system.calls == ["request", "settings"])
     }

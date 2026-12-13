@@ -45,10 +45,11 @@ final class DragSourceView: NSView, NSDraggingSource {
 
     override func mouseDragged(with event: NSEvent) {
         guard let start = pressedAt,
-              hypot(event.locationInWindow.x - start.x, event.locationInWindow.y - start.y) > 4,
-              let url = surface.file()
+              hypot(event.locationInWindow.x - start.x, event.locationInWindow.y - start.y) > 4
         else { return }
+        // Cleared before writing the file, so a failed write isn't retried on every drag event.
         pressedAt = nil
+        guard let url = surface.file() else { return }
         let item = NSDraggingItem(pasteboardWriter: url as NSURL)
         item.setDraggingFrame(bounds, contents: surface.image.map { NSImage(cgImage: $0, size: bounds.size) })
         beginDraggingSession(with: [item], event: event, source: self)

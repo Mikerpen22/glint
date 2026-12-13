@@ -20,18 +20,19 @@ struct CardModelTests {
         return try #require(CGImageSourceCreateImageAtIndex(source, 0, nil)).width
     }
 
-    /// The editor reports an edit on Copy too, without rewriting the saved file. Dragging must
-    /// not hand out the unedited (possibly unredacted) original.
-    @Test func draggingAnEditedCardCarriesTheEditedPixels() throws {
+    /// Edits are written back to a saved file, so the file is what a drag hands out.
+    @Test func aSavedCardDragsItsFile() throws {
         let saved = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).png")
         let original = Screenshot(image: try image(width: 8), scale: 1, fileURL: saved)
         let model = CardModel(item: .screenshot(original))
-        #expect(model.dragFile(format: .png) == saved)
-
         model.replace(with: .screenshot(original.replacingImage(try image(width: 6))))
-        let dragged = try #require(model.dragFile(format: .png))
+        #expect(model.dragFile(format: .png) == saved)
+    }
 
-        #expect(dragged != saved)
+    @Test func anUnsavedCardDragsACopyOfItsCurrentPixels() throws {
+        let model = CardModel(item: .screenshot(Screenshot(image: try image(width: 8), scale: 1)))
+        model.replace(with: .screenshot(Screenshot(image: try image(width: 6), scale: 1)))
+        let dragged = try #require(model.dragFile(format: .png))
         #expect(try width(of: dragged) == 6)
     }
 }

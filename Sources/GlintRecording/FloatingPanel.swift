@@ -18,6 +18,8 @@ final class FloatingPanel: NSPanel {
         ignoresMouseEvents = clickThrough
         isReleasedWhenClosed = false
         hidesOnDeactivate = false
+        // The controls float over another app while recording, so tooltips need this.
+        allowsToolTipsWhenApplicationIsInactive = true
         animationBehavior = .none
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         contentView = FirstMouseHostingView(rootView: content)

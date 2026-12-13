@@ -4,11 +4,15 @@ import SwiftUI
 
 /// Asks for Screen Recording, then offers the relaunch macOS often needs.
 public enum PermissionWindow {
+    private static let requestedKey = "requestedScreenRecording"
+
     public static func show() {
         present(PermissionSystem(
             isGranted: { ScreenRecordingPermission.isGranted },
             request: { ScreenRecordingPermission.request() },
-            openSettings: { ScreenRecordingPermission.openSystemSettings() }
+            openSettings: { ScreenRecordingPermission.openSystemSettings() },
+            hasRequested: { UserDefaults.standard.bool(forKey: requestedKey) },
+            markRequested: { UserDefaults.standard.set(true, forKey: requestedKey) }
         ))
         NSApp.activate()
     }
