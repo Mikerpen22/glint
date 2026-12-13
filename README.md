@@ -49,6 +49,8 @@ Scripts/test.sh       # unit tests
 Scripts/verify.sh     # drives real user flows against a synthetic window and checks the results
 ```
 
+To work in Xcode, run `xcodegen generate` and open `Glint.xcodeproj`. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, how the code is organized and pull requests.
+
 ## License
 
 [MIT](LICENSE)
