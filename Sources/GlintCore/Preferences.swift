@@ -24,6 +24,8 @@ public final class Preferences {
     public var highlightClicks: Bool { didSet { defaults.set(highlightClicks, forKey: Key.highlightClicks) } }
     public var recordSystemAudio: Bool { didSet { defaults.set(recordSystemAudio, forKey: Key.recordSystemAudio) } }
     public var recordMicrophone: Bool { didSet { defaults.set(recordMicrophone, forKey: Key.recordMicrophone) } }
+    /// Where the capture bubble rests, nil until it has been placed.
+    public var bubbleCenter: CGPoint? { didSet { defaults.set(bubbleCenter.map { [$0.x, $0.y] }, forKey: Key.bubbleCenter) } }
     public var hotkeys: [HotkeyAction: KeyCombo] {
         didSet { defaults.set(try? JSONEncoder().encode(hotkeys), forKey: Key.hotkeys) }
     }
@@ -46,6 +48,7 @@ public final class Preferences {
         highlightClicks = defaults.object(forKey: Key.highlightClicks) as? Bool ?? true
         recordSystemAudio = defaults.object(forKey: Key.recordSystemAudio) as? Bool ?? false
         recordMicrophone = defaults.object(forKey: Key.recordMicrophone) as? Bool ?? false
+        bubbleCenter = (defaults.array(forKey: Key.bubbleCenter) as? [Double]).flatMap { $0.count == 2 ? CGPoint(x: $0[0], y: $0[1]) : nil }
         hotkeys = defaults.data(forKey: Key.hotkeys).flatMap { try? JSONDecoder().decode([HotkeyAction: KeyCombo].self, from: $0) }
             ?? Dictionary(uniqueKeysWithValues: HotkeyAction.allCases.compactMap { action in action.defaultCombo.map { (action, $0) } })
     }
@@ -74,6 +77,7 @@ public final class Preferences {
         static let highlightClicks = "highlightClicks"
         static let recordSystemAudio = "recordSystemAudio"
         static let recordMicrophone = "recordMicrophone"
+        static let bubbleCenter = "GlintBubble.restCenter"
         static let hotkeys = "hotkeys"
     }
 }

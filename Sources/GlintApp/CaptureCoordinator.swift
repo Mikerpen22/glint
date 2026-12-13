@@ -38,7 +38,7 @@ final class CaptureCoordinator {
         captureWindow: { [weak self] in self?.captureDropped(on: $0) },
         stopRecording: { Recorder.stop() },
         dismiss: { [weak self] in self?.preferences.showCaptureBubble = false }
-    ))
+    ), preferences: preferences)
 
     init(preferences: Preferences) {
         self.preferences = preferences

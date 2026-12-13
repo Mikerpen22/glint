@@ -64,18 +64,3 @@ final class EscapeKey {
         Self.action = nil
     }
 }
-
-/// The resting center, remembered across launches. A nil store remembers nothing (demos).
-struct BubblePositionStore {
-    let defaults: UserDefaults?
-    private static let key = "GlintBubble.restCenter"
-
-    func load() -> CGPoint? {
-        guard let values = defaults?.array(forKey: Self.key) as? [Double], values.count == 2 else { return nil }
-        return CGPoint(x: values[0], y: values[1])
-    }
-
-    func save(_ center: CGPoint) {
-        defaults?.set([Double(center.x), Double(center.y)], forKey: Self.key)
-    }
-}

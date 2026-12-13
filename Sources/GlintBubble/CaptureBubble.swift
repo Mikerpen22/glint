@@ -62,9 +62,11 @@ public final class CaptureBubble {
 
     let model = BubbleModel()
     private let actions: BubbleActions
-    private let store: BubblePositionStore
+    private let preferences: Preferences
     private let windowSource: () -> [WindowTarget]
-    private let panel = FloatingPanel(level: CaptureBubble.level, focus: .never)
+    /// Unconstrained: AppKit would push the panel down from the top of the screen, drawing the
+    /// bubble away from the point that takes its clicks.
+    private let panel = FloatingPanel(level: CaptureBubble.level, focus: .never, constrainsToScreen: false)
     private let input = BubbleInputView()
     private let overlay = DropOverlay(level: NSWindow.Level(rawValue: CaptureBubble.level.rawValue - 1))
     private let escapeKey = EscapeKey()
@@ -85,13 +87,13 @@ public final class CaptureBubble {
     /// bubble that has since been shown again.
     private var visibility = 0
 
-    public convenience init(actions: BubbleActions) {
-        self.init(actions: actions, defaults: .standard, windowSource: ScreenCapturer.windowTargets)
+    public convenience init(actions: BubbleActions, preferences: Preferences) {
+        self.init(actions: actions, preferences: preferences, windowSource: ScreenCapturer.windowTargets)
     }
 
-    init(actions: BubbleActions, defaults: UserDefaults?, windowSource: @escaping () -> [WindowTarget]) {
+    init(actions: BubbleActions, preferences: Preferences, windowSource: @escaping () -> [WindowTarget]) {
         self.actions = actions
-        store = BubblePositionStore(defaults: defaults)
+        self.preferences = preferences
         self.windowSource = windowSource
         let size = BubbleMetrics.panelSize
         let hosting = NSHostingView(rootView: BubbleView(model: model))
@@ -111,7 +113,7 @@ public final class CaptureBubble {
     public func show() {
         guard !model.isVisible else { return }
         visibility += 1
-        let remembered = restCenter ?? store.load()
+        let remembered = restCenter ?? preferences.bubbleCenter
         let screen = remembered.flatMap(ScreenSpace.screen(containing:)) ?? Self.primaryScreen
         let rest = BubbleLayout.dockedCenter(
             near: remembered ?? BubbleLayout.firstLaunchCenter(in: screen.visibleFrame),
@@ -334,7 +336,7 @@ public final class CaptureBubble {
             overlay.flashAndEnd { [actions] in actions.captureWindow(window) }
         case let .dock(rest):
             restCenter = rest
-            store.save(rest)
+            preferences.bubbleCenter = rest
             mover.animate(to: rest, velocity: velocity, in: input)
             overlay.end()
         }

@@ -50,15 +50,28 @@ enum AppJourneys {
         guard status == noErr else { throw Failed(reason: "the hot key event was refused (\(status))") }
     }
 
-    static let showBubble: (Preferences) -> Void = { $0.showCaptureBubble = true }
+    /// Rests the bubble high enough that its panel crosses the top of the screen, where AppKit
+    /// would push a constrained panel down and draw the bubble away from where it reacts.
+    static let showBubble: (Preferences) -> Void = { preferences in
+        if let visible = NSScreen.screens.first?.visibleFrame {
+            preferences.bubbleCenter = CGPoint(x: visible.maxX, y: visible.maxY - 100)
+        }
+        preferences.showCaptureBubble = true
+    }
 
     static func bubble(_ v: Verifier) async throws {
         let panel = try await v.waitFor("the capture bubble") { v.visibleWindows(identified: .captureBubble).first }
         try await v.waitUntilStill(panel)
         let screen = NSScreen.screens.first { $0.frame.intersects(panel.frame) }
         v.check("the bubble's panel is on a screen", expected: "on screen", observed: "\(panel.frame)", screen != nil)
+        if let rest = v.preferences.bubbleCenter {
+            v.check("the bubble is drawn at the height it rests at", expected: "y \(rest.y)", observed: "y \(panel.frame.midY)", abs(panel.frame.midY - rest.y) < 1)
+        }
         try v.requirePointerOff(panel, "the bubble's panel, so click-through can't be judged")
         v.check("the panel lets clicks through away from the bubble", expected: "ignores mouse", observed: panel.ignoresMouseEvents ? "ignores mouse" : "takes clicks", panel.ignoresMouseEvents)
+        let middle = CGPoint(x: panel.frame.width / 2, y: panel.frame.height / 2)
+        let taker = panel.contentView?.superview?.hitTest(middle)
+        v.check("a click on the bubble reaches a view", expected: "a view", observed: taker.map { "\(type(of: $0))" } ?? "no view", taker != nil)
         v.preferences.showCaptureBubble = false
         let gone = try? await v.waitFor("the bubble to leave", timeout: 3) { panel.isVisible ? nil : true }
         v.check("turning the setting off hides the bubble", expected: "hidden", observed: gone == nil ? "still shown" : "hidden", gone != nil)

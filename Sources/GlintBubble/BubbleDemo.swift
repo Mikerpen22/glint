@@ -11,7 +11,7 @@ public enum BubbleDemo {
         let scene = DemoScene.make(on: screen)
         let bubble = CaptureBubble(
             actions: BubbleActions(perform: { _ in }, captureWindow: { _ in }, stopRecording: {}, dismiss: {}),
-            defaults: nil,
+            preferences: preferences,
             windowSource: { scene.windows }
         )
         let frame = screen.frame
