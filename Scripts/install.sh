@@ -12,5 +12,8 @@ installed=/Applications/Glint.app
 pkill -f "^$installed/Contents/MacOS/Glint" && while pgrep -f "^$installed/Contents/MacOS/Glint" >/dev/null; do sleep 0.2; done
 rm -rf "$installed"
 ditto "$built" "$installed"
+# Finder and the Dock keep showing a replaced app's old icon until Launch Services rereads it.
+touch "$installed"
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$installed"
 open "$installed"
 echo "$installed"
