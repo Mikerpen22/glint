@@ -1,4 +1,5 @@
 import AVFoundation
+import GlintCore
 import ImageIO
 import UniformTypeIdentifiers
 
@@ -33,7 +34,9 @@ nonisolated enum GIFExporter {
         generator.requestedTimeToleranceAfter = tolerance
 
         let times = frameTimes(duration: duration.seconds)
-        let destinationURL = source.deletingPathExtension().appendingPathExtension("gif")
+        let destinationURL = Exporter.uniqueURL(
+            in: source.deletingLastPathComponent(), baseName: source.deletingPathExtension().lastPathComponent, fileExtension: "gif"
+        )
         guard let destination = CGImageDestinationCreateWithURL(
             destinationURL as CFURL, UTType.gif.identifier as CFString, times.count, nil
         ) else { throw CocoaError(.fileWriteUnknown) }

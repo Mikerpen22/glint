@@ -41,7 +41,7 @@ public enum Exporter {
     }
 
     /// The first free "name.ext", "name 2.ext", "name 3.ext"... in `folder`.
-    public static func uniqueURL(in folder: URL, baseName: String, fileExtension: String) -> URL {
+    nonisolated public static func uniqueURL(in folder: URL, baseName: String, fileExtension: String) -> URL {
         let fileManager = FileManager.default
         let candidates = sequence(first: 1) { $0 + 1 }.lazy.map { index in
             folder.appending(path: index == 1 ? "\(baseName).\(fileExtension)" : "\(baseName) \(index).\(fileExtension)")
