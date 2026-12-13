@@ -28,7 +28,7 @@ enum OnboardingJourney {
         v.check("the capture moves onboarding to its done state", expected: "captured", observed: captured == nil ? "still waiting" : "captured", captured != nil)
 
         // The main button, not Return: Return needs Glint active, and macOS refuses that while
-        // the person works in another app. human-only.md lists the keyboard path.
+        // the person works in another app, so the keyboard path is checked by hand.
         for next in [OnboardingStep.bubble, .ready] {
             Onboarding.primary()
             v.expect("the main button moves on to \(next)", describe(Onboarding.step), equals: describe(next))
