@@ -20,7 +20,6 @@ public enum ScreenCapturer {
     /// capture bubble) are left out so they never end up in a screenshot.
     public static func freezeDisplays() async throws -> [FrozenDisplay] {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
-        let ownApp = content.applications.first { $0.processID == ProcessInfo.processInfo.processIdentifier }
         let screens = Dictionary(
             NSScreen.screens.compactMap { screen in ScreenSpace.displayID(of: screen).map { ($0, screen) } },
             uniquingKeysWith: { first, _ in first }
@@ -29,8 +28,7 @@ public enum ScreenCapturer {
         var frozen: [FrozenDisplay] = []
         for display in content.displays {
             guard let screen = screens[display.displayID] else { continue }
-            let filter = ownApp.map { SCContentFilter(display: display, excludingApplications: [$0], exceptingWindows: []) }
-                ?? SCContentFilter(display: display, excludingWindows: [])
+            let filter = filterExcludingGlint(display, in: content)
             let config = SCStreamConfiguration()
             config.width = Int(screen.frame.width * screen.backingScaleFactor)
             config.height = Int(screen.frame.height * screen.backingScaleFactor)
@@ -41,6 +39,13 @@ public enum ScreenCapturer {
         }
         guard !frozen.isEmpty else { throw CaptureError.noDisplays }
         return frozen
+    }
+
+    /// Everything on `display` except Glint's own windows. Stills and recordings both use it.
+    public static func filterExcludingGlint(_ display: SCDisplay, in content: SCShareableContent) -> SCContentFilter {
+        let ownApp = content.applications.first { $0.processID == ProcessInfo.processInfo.processIdentifier }
+        return ownApp.map { SCContentFilter(display: display, excludingApplications: [$0], exceptingWindows: []) }
+            ?? SCContentFilter(display: display, excludingWindows: [])
     }
 
     /// Normal app windows currently on screen, front to back, excluding Glint's own.

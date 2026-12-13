@@ -49,7 +49,6 @@ final class CaptureCoordinator {
     func start() {
         HotkeyCenter.shared.onTrigger = { [weak self] in self?.perform($0) }
         statusMenu = StatusMenu(coordinator: self)
-        Recorder.onStateChange = { [weak self] start in self?.bubble.setRecording(since: start) }
         observePreferences()
         if !ScreenRecordingPermission.isGranted {
             PermissionWindow.show()
@@ -61,13 +60,23 @@ final class CaptureCoordinator {
             Recorder.stop()
             return
         }
+        begin { try await self.run(action) }
+    }
+
+    /// The gate every trigger goes through: one capture at a time, and only with permission.
+    private func begin(_ capture: @escaping @MainActor () async throws -> Void) {
         guard phase == .idle else { return }
+        guard ScreenRecordingPermission.isGranted else { return PermissionWindow.show() }
         // Claimed before the Task starts, so a second trigger in the same run loop turn can't
         // open a second overlay.
         phase = .selecting
         Task {
             defer { phase = .idle }
-            await run(action)
+            do {
+                try await capture()
+            } catch {
+                Toast.show(error.localizedDescription, symbol: "exclamationmark.triangle")
+            }
         }
     }
 
@@ -95,22 +104,14 @@ final class CaptureCoordinator {
         if preferences.showQuickAccess { quickAccess.show(.screenshot(shot)) }
     }
 
-    private func run(_ action: HotkeyAction) async {
-        guard ScreenRecordingPermission.isGranted else {
-            PermissionWindow.show()
-            return
-        }
-        do {
-            switch action {
-            case .captureArea: try await screenshot(.area)
-            case .capturePreviousArea: try await screenshot(.area, startingFrom: previousArea)
-            case .captureWindow: try await screenshot(.window)
-            case .captureFullscreen: try await captureFullscreen()
-            case .captureText: try await recognizeText()
-            case .recordScreen: try await record()
-            }
-        } catch {
-            Toast.show(error.localizedDescription, symbol: "exclamationmark.triangle")
+    private func run(_ action: HotkeyAction) async throws {
+        switch action {
+        case .captureArea: try await screenshot(.area)
+        case .capturePreviousArea: try await screenshot(.area, startingFrom: previousArea)
+        case .captureWindow: try await screenshot(.window)
+        case .captureFullscreen: try await captureFullscreen()
+        case .captureText: try await recognizeText()
+        case .recordScreen: try await record()
         }
     }
 
@@ -164,26 +165,14 @@ final class CaptureCoordinator {
             afterRecording?()
             afterRecording = nil
         }
-        guard let recording = try await Recorder.record(area: rect, on: display, preferences: preferences) else { return }
+        let recording = try await Recorder.record(area: rect, on: display, preferences: preferences) { bubble.setRecording(since: $0) }
+        guard let recording else { return }
         if preferences.copyToClipboard { Exporter.copyToPasteboard(fileURL: recording.fileURL) }
         if preferences.showQuickAccess { quickAccess.show(.recording(recording)) }
     }
 
     private func captureDropped(on window: WindowTarget) {
-        guard phase == .idle else { return }
-        guard ScreenRecordingPermission.isGranted else {
-            PermissionWindow.show()
-            return
-        }
-        phase = .selecting
-        Task {
-            defer { phase = .idle }
-            do {
-                await deliver(try await ScreenCapturer.captureWindow(window, includeShadow: preferences.windowShadow))
-            } catch {
-                Toast.show(error.localizedDescription, symbol: "exclamationmark.triangle")
-            }
-        }
+        begin { await self.deliver(try await ScreenCapturer.captureWindow(window, includeShadow: self.preferences.windowShadow)) }
     }
 
     private func annotate(_ screenshot: Screenshot) {

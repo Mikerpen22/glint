@@ -58,8 +58,6 @@ final class EscapeKey {
         guard hotKey == nil else { return }
         Self.action = action
         var eventType = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        // Installed fresh on every open so it runs before HotkeyCenter's handler, which
-        // swallows every hot key event it sees.
         InstallEventHandler(GetApplicationEventTarget(), { next, event, _ in
             var hotKeyID = EventHotKeyID()
             GetEventParameter(

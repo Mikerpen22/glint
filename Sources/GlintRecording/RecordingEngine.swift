@@ -1,5 +1,6 @@
 import AppKit
 import AVFoundation
+import GlintCore
 import ScreenCaptureKit
 
 nonisolated enum RecordingEvent: Sendable {
@@ -37,9 +38,7 @@ final class RecordingEngine {
         guard let display = content.displays.first(where: { $0.displayID == settings.displayID }) else {
             throw RecordingError.displayUnavailable
         }
-        let ownApp = content.applications.first { $0.processID == ProcessInfo.processInfo.processIdentifier }
-        let filter = ownApp.map { SCContentFilter(display: display, excludingApplications: [$0], exceptingWindows: []) }
-            ?? SCContentFilter(display: display, excludingWindows: [])
+        let filter = ScreenCapturer.filterExcludingGlint(display, in: content)
 
         let config = SCStreamConfiguration()
         config.sourceRect = settings.sourceRect
