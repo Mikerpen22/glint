@@ -16,18 +16,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         MainMenu.install()
+        #if DEBUG
+        // Demo and verify runs capture and save whatever their arguments ask for. Shipped builds
+        // ignore them, or any local process could borrow Glint's Screen Recording permission.
         if let request = VerifyRequest.parse(CommandLine.arguments) {
             return VerifyRun.start(request)
         }
-        let demo = DemoSurface.requested(in: CommandLine.arguments)
-        let coordinator = CaptureCoordinator(preferences: demo == nil ? Preferences() : DemoSurface.scratchPreferences())
-        self.coordinator = coordinator
-        if let demo {
+        if let demo = DemoSurface.requested(in: CommandLine.arguments) {
+            let coordinator = CaptureCoordinator(preferences: DemoSurface.scratchPreferences())
+            self.coordinator = coordinator
             NSApp.appearance = DemoSurface.appearance(in: CommandLine.arguments)
-            DemoSurface.present(demo, with: coordinator)
-        } else {
-            coordinator.start()
+            return DemoSurface.present(demo, with: coordinator)
         }
+        #endif
+        let coordinator = CaptureCoordinator(preferences: Preferences())
+        self.coordinator = coordinator
+        coordinator.start()
     }
 
     /// Quitting mid-recording would leave an unfinished movie in a temporary folder.

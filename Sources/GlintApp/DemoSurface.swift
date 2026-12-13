@@ -84,6 +84,8 @@ enum DemoSurface: String, CaseIterable {
             coordinator.start()
             coordinator.bubble.show()
         case .fullscreen:
+            // A real capture of the person's screen: show it in the card, never write it to disk.
+            coordinator.preferences.saveToDisk = false
             coordinator.start()
             coordinator.perform(.captureFullscreen)
         case .record:
