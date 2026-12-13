@@ -27,15 +27,22 @@ final class EditorModel {
     var isBackdropPickerShown = false
 
     @ObservationIgnored private let preferences: Preferences
+    @ObservationIgnored private let pasteboard: NSPasteboard
     @ObservationIgnored private let onUpdate: (Screenshot) -> Void
     @ObservationIgnored private var toolBeforeCrop = Tool.arrow
     /// The last background settings, restored when the background is turned back on.
     @ObservationIgnored private(set) var lastBackdrop = Backdrop()
     @ObservationIgnored private var feedbackReset: Task<Void, Never>?
 
-    init(screenshot: Screenshot, preferences: Preferences, onUpdate: @escaping (Screenshot) -> Void) {
+    init(
+        screenshot: Screenshot,
+        preferences: Preferences,
+        pasteboard: NSPasteboard = .general,
+        onUpdate: @escaping (Screenshot) -> Void
+    ) {
         self.screenshot = screenshot
         self.preferences = preferences
+        self.pasteboard = pasteboard
         self.onUpdate = onUpdate
         fileURL = screenshot.fileURL
     }
@@ -264,7 +271,13 @@ final class EditorModel {
 
     func copy() {
         guard let shot = flattenedScreenshot() else { return flash(.copyFailed) }
-        Exporter.copyToPasteboard(shot)
+        Exporter.copyToPasteboard(shot, pasteboard: pasteboard)
+        // A saved capture's file must match its card, or Show in Finder would reveal pixels the
+        // markup covers.
+        if shot.fileURL != nil,
+           (try? Exporter.save(shot, in: preferences.saveFolder, format: preferences.imageFormat)) == nil {
+            return flash(.saveFailed)
+        }
         onUpdate(shot)
         flash(.copied)
     }

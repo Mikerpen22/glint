@@ -66,9 +66,8 @@ public enum Exporter {
         return url
     }
 
-    public static func copyToPasteboard(_ screenshot: Screenshot) {
+    public static func copyToPasteboard(_ screenshot: Screenshot, pasteboard: NSPasteboard = .general) {
         let image = NSImage(cgImage: screenshot.image, size: screenshot.pointSize)
-        let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.writeObjects([image])
     }

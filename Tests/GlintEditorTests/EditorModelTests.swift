@@ -1,11 +1,17 @@
+import AppKit
 import CoreGraphics
 import Foundation
+import ImageIO
 import GlintCore
 import Testing
 @testable import GlintEditor
 
 @MainActor
-private func makeModel(saveFolder: URL? = nil, onUpdate: @escaping (Screenshot) -> Void = { _ in }) -> EditorModel {
+private func makeModel(
+    saveFolder: URL? = nil,
+    pasteboard: NSPasteboard = .withUniqueName(),
+    onUpdate: @escaping (Screenshot) -> Void = { _ in }
+) -> EditorModel {
     let context = CGContext(
         data: nil, width: 200, height: 100, bitsPerComponent: 8, bytesPerRow: 0,
         space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
@@ -13,7 +19,12 @@ private func makeModel(saveFolder: URL? = nil, onUpdate: @escaping (Screenshot) 
     let defaults = UserDefaults(suiteName: "GlintEditorTests-\(UUID().uuidString)")!
     let preferences = Preferences(defaults: defaults)
     if let saveFolder { preferences.saveFolder = saveFolder }
-    return EditorModel(screenshot: Screenshot(image: context.makeImage()!, scale: 2), preferences: preferences, onUpdate: onUpdate)
+    return EditorModel(
+        screenshot: Screenshot(image: context.makeImage()!, scale: 2),
+        preferences: preferences,
+        pasteboard: pasteboard,
+        onUpdate: onUpdate
+    )
 }
 
 struct EditorModelTests {
@@ -93,6 +104,25 @@ struct EditorModelTests {
         #expect(updates.allSatisfy { $0.id == model.screenshot.id && $0.fileURL == updates[0].fileURL })
         #expect((updates[1].image.width, updates[1].image.height) == (80, 60))
         #expect(model.feedback == .saved)
+    }
+
+    @Test func copyingASavedCaptureRewritesItsFile() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "GlintEditorTests-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        var updates: [Screenshot] = []
+        let model = makeModel(saveFolder: folder, pasteboard: pasteboard) { updates.append($0) }
+        model.save()
+        model.commit(Markup(crop: CGRect(x: 0, y: 0, width: 40, height: 30)))
+        model.copy()
+
+        let url = try #require(updates.last?.fileURL)
+        let source = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))
+        let onDisk = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        #expect((onDisk.width, onDisk.height) == (80, 60))
+        #expect(pasteboard.canReadObject(forClasses: [NSImage.self]))
+        #expect(model.feedback == .copied)
     }
 
     @Test func backdropChangesKeepTextBeingTyped() {
