@@ -16,6 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         MainMenu.install()
+        if let request = VerifyRequest.parse(CommandLine.arguments) {
+            return VerifyRun.start(request)
+        }
         let demo = DemoSurface.requested(in: CommandLine.arguments)
         let coordinator = CaptureCoordinator(preferences: demo == nil ? Preferences() : DemoSurface.scratchPreferences())
         self.coordinator = coordinator
