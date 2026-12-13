@@ -91,14 +91,14 @@ struct EditorModelTests {
         #expect(model.selection == nil)
     }
 
-    @Test func savingTwiceWritesOneFileWithTheMarkup() throws {
+    @Test func savingTwiceWritesOneFileWithTheMarkup() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "GlintEditorTests-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         var updates: [Screenshot] = []
         let model = makeModel(saveFolder: folder) { updates.append($0) }
         model.commit(Markup(crop: CGRect(x: 0, y: 0, width: 40, height: 30)))
-        model.save()
-        model.save()
+        await model.save()
+        await model.save()
 
         let files = try FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false))
         #expect(files.count == 1)
@@ -108,16 +108,16 @@ struct EditorModelTests {
         #expect(model.feedback == .saved)
     }
 
-    @Test func copyingASavedCaptureRewritesItsFile() throws {
+    @Test func copyingASavedCaptureRewritesItsFile() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "GlintEditorTests-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let pasteboard = NSPasteboard.withUniqueName()
         defer { pasteboard.releaseGlobally() }
         var updates: [Screenshot] = []
         let model = makeModel(saveFolder: folder, pasteboard: pasteboard) { updates.append($0) }
-        model.save()
+        await model.save()
         model.commit(Markup(crop: CGRect(x: 0, y: 0, width: 40, height: 30)))
-        model.copy()
+        await model.copy()
 
         let url = try #require(updates.last?.fileURL)
         let source = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))

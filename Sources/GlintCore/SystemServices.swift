@@ -38,6 +38,8 @@ public enum TextRecognizer {
         var request = RecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true
+        // The default recognizes only en-US, so Chinese or Japanese text comes back empty.
+        request.automaticallyDetectsLanguage = true
         let observations = try await request.perform(on: image)
         return observations.compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
     }

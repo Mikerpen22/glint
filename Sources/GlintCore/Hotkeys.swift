@@ -113,18 +113,21 @@ public final class HotkeyCenter {
 
     private init() {}
 
-    public func register(_ bindings: [HotkeyAction: KeyCombo]) {
+    /// Returns the actions whose combo another app already holds.
+    @discardableResult
+    public func register(_ bindings: [HotkeyAction: KeyCombo]) -> [HotkeyAction] {
         self.bindings = bindings
         unregisterAll()
         installHandlerIfNeeded()
-        for (index, action) in HotkeyAction.allCases.enumerated() {
-            guard let combo = bindings[action] else { continue }
+        return HotkeyAction.allCases.enumerated().compactMap { index, action in
+            guard let combo = bindings[action] else { return nil }
             let hotKeyID = EventHotKeyID(signature: Self.signature, id: UInt32(index))
             var ref: EventHotKeyRef?
             let status = RegisterEventHotKey(combo.keyCode, combo.carbonModifiers, hotKeyID, GetApplicationEventTarget(), 0, &ref)
-            guard status == noErr, let ref else { continue }
+            guard status == noErr, let ref else { return action }
             registered.append(ref)
             actionsByID[hotKeyID.id] = action
+            return nil
         }
     }
 

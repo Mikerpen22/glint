@@ -5,14 +5,22 @@ public enum ImageFormat: String, CaseIterable, Codable, Sendable {
     case png
     case jpeg
 
-    public var utType: UTType { self == .png ? .png : .jpeg }
+    nonisolated public var utType: UTType { self == .png ? .png : .jpeg }
     public var fileExtension: String { self == .png ? "png" : "jpg" }
+
+    public init?(fileExtension: String) {
+        switch fileExtension.lowercased() {
+        case "png": self = .png
+        case "jpg", "jpeg": self = .jpeg
+        default: return nil
+        }
+    }
 }
 
 public enum Exporter {
     /// Encodes with DPI metadata (72 × scale) so a Retina capture opens at its point size,
     /// the way macOS's own screenshots do.
-    public static func data(for image: CGImage, scale: CGFloat, format: ImageFormat) -> Data? {
+    nonisolated public static func data(for image: CGImage, scale: CGFloat, format: ImageFormat) -> Data? {
         let data = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(data, format.utType.identifier as CFString, 1, nil) else {
             return nil
@@ -41,17 +49,23 @@ public enum Exporter {
         return candidates.first { !fileManager.fileExists(atPath: $0.path(percentEncoded: false)) }!
     }
 
-    /// Writes to the shot's existing file when it has one (re-saving after an edit), otherwise
-    /// to a new file in `folder`.
-    public static func save(_ screenshot: Screenshot, in folder: URL, format: ImageFormat) throws -> Screenshot {
-        guard let data = data(for: screenshot.image, scale: screenshot.scale, format: format) else {
-            throw CocoaError(.fileWriteUnknown)
-        }
+    /// Writes to the shot's existing file when it has one (re-saving after an edit, in that
+    /// file's own format), otherwise to a new file in `folder`.
+    public static func save(_ screenshot: Screenshot, in folder: URL, format: ImageFormat) async throws -> Screenshot {
         let url = screenshot.fileURL
             ?? uniqueURL(in: folder, baseName: baseName(for: screenshot.createdAt), fileExtension: format.fileExtension)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try data.write(to: url, options: .atomic)
+        let fileFormat = ImageFormat(fileExtension: url.pathExtension) ?? format
+        try await write(screenshot.image, scale: screenshot.scale, format: fileFormat, to: url)
         return screenshot.saved(at: url)
+    }
+
+    /// Encoding a 5K capture takes about a third of a second, so it stays off the main actor.
+    @concurrent private static func write(_ image: CGImage, scale: CGFloat, format: ImageFormat, to url: URL) async throws {
+        guard let data = data(for: image, scale: scale, format: format) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: url, options: .atomic)
     }
 
     /// A throwaway file for drag and drop when the shot was never saved.

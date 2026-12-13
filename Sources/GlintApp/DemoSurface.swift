@@ -36,6 +36,18 @@ enum DemoSurface: String, CaseIterable {
         return NSAppearance(named: arguments[flag + 1] == "dark" ? .darkAqua : .aqua)
     }
 
+    /// Demos never touch the person's settings, Desktop or clipboard: `fullscreen` and `record`
+    /// run real captures, and every demo window can change preferences.
+    static func scratchPreferences() -> Preferences {
+        let suite = "io.github.mikerpen22.glint.scratch"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        let preferences = Preferences(defaults: defaults)
+        preferences.saveFolder = FileManager.default.temporaryDirectory.appending(path: "Glint Demo")
+        preferences.copyToClipboard = false
+        return preferences
+    }
+
     static func present(_ name: String, with coordinator: CaptureCoordinator) {
         let parts = name.split(separator: ":", maxSplits: 1).map(String.init)
         let preferences = coordinator.preferences

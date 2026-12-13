@@ -157,11 +157,13 @@ public final class QuickAccess {
     }
 
     private func save(_ shot: Screenshot, into model: CardModel) {
-        do {
-            let saved = try Exporter.save(shot, in: preferences.saveFolder, format: preferences.imageFormat)
-            withAnimation(Motion.standard) { model.replace(with: .screenshot(saved)) }
-        } catch {
-            Toast.show("Couldn't save to \(preferences.saveFolder.lastPathComponent)", symbol: "exclamationmark.triangle")
+        Task {
+            do {
+                let saved = try await Exporter.save(shot, in: preferences.saveFolder, format: preferences.imageFormat)
+                withAnimation(Motion.standard) { model.replace(with: .screenshot(saved)) }
+            } catch {
+                Toast.show("Couldn't save to \(preferences.saveFolder.lastPathComponent)", symbol: "exclamationmark.triangle")
+            }
         }
     }
 }

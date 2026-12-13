@@ -2,6 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 import Foundation
 import Testing
+import UniformTypeIdentifiers
 @testable import GlintCore
 
 struct ScreenSpaceTests {
@@ -94,21 +95,23 @@ struct ExporterTests {
         #expect(Exporter.uniqueURL(in: folder, baseName: "Shot", fileExtension: "png").lastPathComponent == "Shot 3.png")
     }
 
-    @Test func savesWithRetinaDPIAndResavesInPlace() throws {
+    @Test func savesWithRetinaDPIAndResavesInPlaceInTheFilesFormat() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
         let shot = Screenshot(image: DemoScene.make(frame: CGRect(x: 0, y: 0, width: 200, height: 120), scale: 2).display.image, scale: 2)
 
-        let saved = try Exporter.save(shot, in: folder, format: .png)
+        let saved = try await Exporter.save(shot, in: folder, format: .png)
         let url = try #require(saved.fileURL)
         let source = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))
         let properties = try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
         #expect(properties[kCGImagePropertyDPIWidth] as? Double == 144)
         #expect(properties[kCGImagePropertyPixelWidth] as? Int == 400)
 
-        let resaved = try Exporter.save(saved, in: folder, format: .png)
+        let resaved = try await Exporter.save(saved, in: folder, format: .jpeg)
         #expect(resaved.fileURL == url)
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false)).count == 1)
+        let resavedSource = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))
+        #expect(CGImageSourceGetType(resavedSource) as String? == UTType.png.identifier)
     }
 }
 

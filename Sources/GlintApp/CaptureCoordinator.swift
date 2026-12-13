@@ -21,6 +21,9 @@ final class CaptureCoordinator {
     /// The last area screenshot's rect, offered again by Capture Previous Area.
     private var previousArea: CGRect?
     private var statusMenu: StatusMenu?
+    private var exportingGIFs: Set<Recording.ID> = []
+    /// Set when the app is quitting mid-recording; runs once the recording has been delivered.
+    private var afterRecording: (() -> Void)?
 
     private(set) lazy var quickAccess = QuickAccess(
         preferences: preferences,
@@ -59,19 +62,31 @@ final class CaptureCoordinator {
             return
         }
         guard phase == .idle else { return }
-        Task { await run(action) }
+        // Claimed before the Task starts, so a second trigger in the same run loop turn can't
+        // open a second overlay.
+        phase = .selecting
+        Task {
+            defer { phase = .idle }
+            await run(action)
+        }
+    }
+
+    /// Stops the recording and calls `finish` once it has been saved and delivered.
+    func stopRecording(then finish: @escaping () -> Void) {
+        afterRecording = finish
+        Recorder.stop()
     }
 
     func showSettings() {
         SettingsWindow.show(preferences: preferences)
     }
 
-    func deliver(_ screenshot: Screenshot) {
+    func deliver(_ screenshot: Screenshot) async {
         if preferences.playSounds { Sound.shutter.play() }
         var shot = screenshot
         if preferences.saveToDisk {
             do {
-                shot = try Exporter.save(screenshot, in: preferences.saveFolder, format: preferences.imageFormat)
+                shot = try await Exporter.save(screenshot, in: preferences.saveFolder, format: preferences.imageFormat)
             } catch {
                 Toast.show("Couldn't save to \(preferences.saveFolder.lastPathComponent)", symbol: "exclamationmark.triangle")
             }
@@ -85,8 +100,6 @@ final class CaptureCoordinator {
             PermissionWindow.show()
             return
         }
-        phase = .selecting
-        defer { phase = .idle }
         do {
             switch action {
             case .captureArea: try await screenshot(.area)
@@ -121,15 +134,16 @@ final class CaptureCoordinator {
               let shot = try await screenshot(for: selection)
         else { return }
         if case let .area(rect, _) = selection { previousArea = rect }
-        deliver(shot)
+        await deliver(shot)
     }
 
-    /// The display under the pointer, the way ⇧⌘3 picks one per screen.
+    /// Only the display under the pointer: one image per capture keeps the card and the
+    /// clipboard unambiguous, unlike ⇧⌘3's file per display.
     private func captureFullscreen() async throws {
         let displays = try await ScreenCapturer.freezeDisplays()
         let mouse = NSEvent.mouseLocation
         guard let display = displays.first(where: { NSMouseInRect(mouse, $0.frame, false) }) ?? displays.first else { return }
-        deliver(Screenshot(image: display.image, scale: display.scale))
+        await deliver(Screenshot(image: display.image, scale: display.scale))
     }
 
     private func recognizeText() async throws {
@@ -146,6 +160,10 @@ final class CaptureCoordinator {
     private func record() async throws {
         guard case let .area(rect, display) = try await select(.recording) else { return }
         phase = .recording
+        defer {
+            afterRecording?()
+            afterRecording = nil
+        }
         guard let recording = try await Recorder.record(area: rect, on: display, preferences: preferences) else { return }
         if preferences.copyToClipboard { Exporter.copyToPasteboard(fileURL: recording.fileURL) }
         if preferences.showQuickAccess { quickAccess.show(.recording(recording)) }
@@ -161,7 +179,7 @@ final class CaptureCoordinator {
         Task {
             defer { phase = .idle }
             do {
-                deliver(try await ScreenCapturer.captureWindow(window, includeShadow: preferences.windowShadow))
+                await deliver(try await ScreenCapturer.captureWindow(window, includeShadow: preferences.windowShadow))
             } catch {
                 Toast.show(error.localizedDescription, symbol: "exclamationmark.triangle")
             }
@@ -175,7 +193,9 @@ final class CaptureCoordinator {
     }
 
     private func exportGIF(_ recording: Recording) {
+        guard exportingGIFs.insert(recording.id).inserted else { return }
         Task {
+            defer { exportingGIFs.remove(recording.id) }
             do {
                 let url = try await Recorder.exportGIF(recording)
                 Exporter.copyToPasteboard(fileURL: url)
@@ -189,7 +209,10 @@ final class CaptureCoordinator {
     private func observePreferences() {
         Task { [preferences] in
             for await hotkeys in Observations({ preferences.hotkeys }) {
-                HotkeyCenter.shared.register(hotkeys)
+                let failed = HotkeyCenter.shared.register(hotkeys)
+                if let action = failed.first, let combo = hotkeys[action] {
+                    Toast.show("\(combo.displayString) is taken by another app", symbol: "exclamationmark.triangle")
+                }
             }
         }
         Task { [preferences, bubble] in

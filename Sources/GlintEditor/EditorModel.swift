@@ -269,23 +269,23 @@ final class EditorModel {
 
     // MARK: Export
 
-    func copy() {
+    func copy() async {
         guard let shot = flattenedScreenshot() else { return flash(.copyFailed) }
         Exporter.copyToPasteboard(shot, pasteboard: pasteboard)
         // A saved capture's file must match its card, or Show in Finder would reveal pixels the
         // markup covers.
         if shot.fileURL != nil,
-           (try? Exporter.save(shot, in: preferences.saveFolder, format: preferences.imageFormat)) == nil {
+           (try? await Exporter.save(shot, in: preferences.saveFolder, format: preferences.imageFormat)) == nil {
             return flash(.saveFailed)
         }
         onUpdate(shot)
         flash(.copied)
     }
 
-    func save() {
+    func save() async {
         guard let shot = flattenedScreenshot() else { return flash(.saveFailed) }
         do {
-            let saved = try Exporter.save(shot, in: preferences.saveFolder, format: preferences.imageFormat)
+            let saved = try await Exporter.save(shot, in: preferences.saveFolder, format: preferences.imageFormat)
             fileURL = saved.fileURL
             onUpdate(saved)
             flash(.saved)

@@ -40,10 +40,10 @@ private struct ExportBar: View {
                 }
                 .help("Drag to Share")
             IconButton(symbol: symbol(success: .copied, failure: .copyFailed, idle: "doc.on.doc"), isAlert: model.feedback == .copyFailed, help: "Copy  ⌘C") {
-                model.copy()
+                Task { await model.copy() }
             }
             IconButton(symbol: symbol(success: .saved, failure: .saveFailed, idle: "square.and.arrow.down"), isAlert: model.feedback == .saveFailed, help: "Save  ⌘S") {
-                model.save()
+                Task { await model.save() }
             }
         }
         .contentTransition(.symbolEffect(.replace))

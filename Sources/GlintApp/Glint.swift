@@ -16,13 +16,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         MainMenu.install()
-        let coordinator = CaptureCoordinator(preferences: Preferences())
+        let demo = DemoSurface.requested(in: CommandLine.arguments)
+        let coordinator = CaptureCoordinator(preferences: demo == nil ? Preferences() : DemoSurface.scratchPreferences())
         self.coordinator = coordinator
-        if let demo = DemoSurface.requested(in: CommandLine.arguments) {
+        if let demo {
             NSApp.appearance = DemoSurface.appearance(in: CommandLine.arguments)
             DemoSurface.present(demo, with: coordinator)
         } else {
             coordinator.start()
         }
+    }
+
+    /// Quitting mid-recording would leave an unfinished movie in a temporary folder.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let coordinator, coordinator.isRecording else { return .terminateNow }
+        coordinator.stopRecording { sender.reply(toApplicationShouldTerminate: true) }
+        return .terminateLater
     }
 }

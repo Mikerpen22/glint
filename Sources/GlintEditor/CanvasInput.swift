@@ -173,8 +173,8 @@ extension CanvasView {
         }
         switch key {
         case "z": shift ? model.redo() : model.undo()
-        case "c": model.copy()
-        case "s": model.save()
+        case "c": Task { await model.copy() }
+        case "s": Task { await model.save() }
         case "w": window?.performClose(nil)
         default: return false
         }
