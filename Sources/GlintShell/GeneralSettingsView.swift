@@ -31,7 +31,9 @@ struct GeneralSettingsView: View {
                 Toggle("Capture bubble", isOn: $preferences.showCaptureBubble)
                 Toggle("Sounds", isOn: $preferences.playSounds)
                 Toggle("Window shadow", isOn: $preferences.windowShadow)
-                Toggle("Launch at login", isOn: Binding(get: { launchesAtLogin }, set: setLaunchAtLogin))
+                // A closure, not the method itself: Swift 6.3 (Xcode 26) crashes emitting the
+                // thunk for a main-actor method passed as the setter.
+                Toggle("Launch at login", isOn: Binding(get: { launchesAtLogin }, set: { setLaunchAtLogin($0) }))
             }
         }
         // The window lives as long as the app; approval happens over in System Settings.
