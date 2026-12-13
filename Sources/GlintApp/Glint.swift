@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var coordinator: CaptureCoordinator?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        MainMenu.install()
         let coordinator = CaptureCoordinator(preferences: Preferences())
         self.coordinator = coordinator
         if let demo = DemoSurface.requested(in: CommandLine.arguments) {
