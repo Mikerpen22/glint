@@ -33,7 +33,9 @@ struct RecordingEngineTests {
 
         let recording = try await RecordingFile.finish(temporary, startedAt: .now, in: folder)
         #expect(recording.fileURL.pathExtension == "mp4")
-        #expect(abs(recording.duration - 2) < 0.5)
+        // CI's virtual Macs start and stop capture slowly (once 0.61 s off). A second of slack
+        // still catches an empty file or a broken timescale.
+        #expect(abs(recording.duration - 2) < 1)
         #expect(recording.pixelSize == CGSize(width: settings.pixelWidth, height: settings.pixelHeight))
         #expect(recording.poster != nil)
 
