@@ -87,10 +87,10 @@ private struct PermissionView: View {
             } label: {
                 Text(model.isGranted ? "Relaunch Glint" : "Open System Settings")
                     .fontWeight(.semibold)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Accent.onFill)
                     .padding(.horizontal, 22)
                     .frame(height: 36)
-                    .background(.blue, in: .capsule)
+                    .background(Accent.color, in: .capsule)
             }
             .buttonStyle(.plain)
             .keyboardShortcut(.defaultAction)
@@ -99,6 +99,6 @@ private struct PermissionView: View {
         .padding(.top, 16)
         .padding(.bottom, 36)
         .frame(width: 460)
-        .tint(.blue)
+        .tint(Accent.color)
     }
 }

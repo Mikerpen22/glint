@@ -90,11 +90,11 @@ private struct ToolButton: View {
                     SpringKeyframe(1.18, duration: 0.1)
                     SpringKeyframe(1, duration: 0.3, spring: .snappy)
                 }
-                .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                .foregroundStyle(isSelected ? AnyShapeStyle(Accent.onFill) : AnyShapeStyle(.primary))
                 .frame(width: 30, height: 28)
                 .background {
                     if isSelected {
-                        Capsule().fill(Color.blue).matchedGeometryEffect(id: "tool", in: highlight)
+                        Capsule().fill(Accent.color).matchedGeometryEffect(id: "tool", in: highlight)
                     } else if isHovering {
                         Capsule().fill(.primary.opacity(0.08))
                     }
@@ -164,7 +164,7 @@ struct IconButton: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(isAlert ? AnyShapeStyle(Color.red) : isOn ? AnyShapeStyle(Color.blue) : AnyShapeStyle(.primary))
+                .foregroundStyle(isAlert ? AnyShapeStyle(Color.red) : isOn ? AnyShapeStyle(Accent.text) : AnyShapeStyle(.primary))
                 .frame(width: 30, height: 28)
                 .background {
                     if isHovering && isEnabled { Capsule().fill(.primary.opacity(0.08)) }

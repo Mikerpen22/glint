@@ -1,4 +1,5 @@
 import AppKit
+import GlintCore
 
 /// Editing chrome drawn over the canvas in view points: selection handles and the crop frame.
 /// None of it reaches an export.
@@ -7,7 +8,7 @@ enum CanvasOverlay {
     static let handleReach: CGFloat = 9
 
     static func drawSelection(_ annotation: Annotation, geometry: CanvasGeometry, context: CGContext) {
-        let accent = NSColor.systemBlue.cgColor
+        let accent = Accent.nsColor.cgColor
         let handles = annotation.handles
         context.saveGState()
         defer { context.restoreGState() }

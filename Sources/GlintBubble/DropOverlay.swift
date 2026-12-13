@@ -127,9 +127,9 @@ private struct DropOverlayView: View {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         let frame = model.highlightFrame
         return shape
-            .fill(Color.blue.opacity(0.18))
+            .fill(Accent.color.opacity(0.18))
             .overlay { shape.fill(.white.opacity(model.flash)) }
-            .overlay { shape.strokeBorder(Color.blue, lineWidth: 3) }
+            .overlay { shape.strokeBorder(Accent.color, lineWidth: 3) }
             .overlay(alignment: .top) {
                 Text(model.appName)
                     .font(.system(size: 13, weight: .semibold))

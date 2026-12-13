@@ -33,7 +33,7 @@ struct OnboardingView: View {
         .padding([.horizontal, .bottom], 24)
         .frame(width: Self.size.width, height: Self.size.height)
         .ignoresSafeArea()
-        .tint(.blue)
+        .tint(Accent.color)
     }
 
     @ViewBuilder private var stage: some View {
@@ -80,7 +80,8 @@ struct OnboardingView: View {
                     .truncationMode(.middle)
                     .help(preferences.saveFolder.path(percentEncoded: false))
                 Button("Change…") { SaveFolderPanel.choose(for: preferences) }
-                    .buttonStyle(.link)
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Accent.text)
             }
             .font(.system(size: 13))
         default:
@@ -105,7 +106,7 @@ struct OnboardingView: View {
                     Button { model.primary() } label: {
                         ZStack { Text(title).id(title).transition(.outThenIn) }
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Accent.onFill)
                             .frame(minWidth: 92, minHeight: 34)
                             .padding(.horizontal, 14)
                     }

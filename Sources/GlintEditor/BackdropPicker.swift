@@ -38,6 +38,7 @@ struct BackdropPicker: View {
         }
         .padding(14)
         .frame(width: 290)
+        .tint(Accent.color)
         .onDisappear { model.commitPreview() }
     }
 
@@ -57,7 +58,7 @@ struct BackdropPicker: View {
                 .frame(width: 28, height: 28)
                 .padding(2.5)
                 .overlay {
-                    RoundedRectangle(cornerRadius: 9.5).strokeBorder(Color.blue.opacity(isSelected ? 1 : 0), lineWidth: 2)
+                    RoundedRectangle(cornerRadius: 9.5).strokeBorder(Accent.color.opacity(isSelected ? 1 : 0), lineWidth: 2)
                 }
                 .contentShape(Rectangle())
         }

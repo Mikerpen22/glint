@@ -323,9 +323,8 @@ final class OverlayView: NSView {
 
     private func applyAccentColors() {
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            let blue = NSColor.systemBlue
-            tint.backgroundColor = blue.withAlphaComponent(0.18).cgColor
-            highlightBorder.strokeColor = blue.cgColor
+            tint.backgroundColor = Accent.nsColor.withAlphaComponent(0.18).cgColor
+            highlightBorder.strokeColor = Accent.nsColor.cgColor
         }
     }
 

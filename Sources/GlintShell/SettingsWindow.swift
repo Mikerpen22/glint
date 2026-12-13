@@ -76,7 +76,7 @@ private struct SettingsPane: View {
         content
             .formStyle(.grouped)
             .scrollDisabled(true)
-            .tint(.blue)
+            .tint(Accent.color)
             .frame(width: 460)
             .fixedSize(horizontal: false, vertical: true)
     }

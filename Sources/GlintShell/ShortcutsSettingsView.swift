@@ -47,7 +47,7 @@ private struct RecorderButton: View {
                 if let problem {
                     Text(problem).foregroundStyle(.red)
                 } else if isRecording {
-                    Text("Type shortcut").foregroundStyle(.tint)
+                    Text("Type shortcut").foregroundStyle(Accent.text)
                 } else if let combo {
                     Text(combo.displayString)
                 } else {

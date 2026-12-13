@@ -156,7 +156,7 @@ struct MiniCard: View {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 18))
                         .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, .tint)
+                        .foregroundStyle(Accent.onFill, .tint)
                         .offset(x: 7, y: -7)
                         .transition(.scale(scale: 0.4).combined(with: .opacity))
                 }

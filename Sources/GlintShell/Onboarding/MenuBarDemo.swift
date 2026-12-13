@@ -93,10 +93,10 @@ struct MenuBarDemo: View {
                     Text(action.title)
                     Spacer(minLength: 12)
                     Text(bindings[action]?.displayString ?? "")
-                        .foregroundStyle(isChosen ? AnyShapeStyle(.white.opacity(0.8)) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(isChosen ? AnyShapeStyle(Accent.onFill.opacity(0.8)) : AnyShapeStyle(.secondary))
                 }
                 .font(.system(size: 13))
-                .foregroundStyle(isChosen ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                .foregroundStyle(isChosen ? AnyShapeStyle(Accent.onFill) : AnyShapeStyle(.primary))
                 .padding(.horizontal, 8)
                 .frame(height: 24)
                 .background(isChosen ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
