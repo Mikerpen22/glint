@@ -4,6 +4,8 @@ import ServiceManagement
 import SwiftUI
 
 struct GeneralSettingsView: View {
+    private static let privacyPolicy = URL(string: "https://github.com/Mikerpen22/glint/blob/main/PRIVACY.md")!
+
     @Bindable var preferences: Preferences
     @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
 
@@ -34,6 +36,10 @@ struct GeneralSettingsView: View {
                 // A closure, not the method itself: Swift 6.3 (Xcode 26) crashes emitting the
                 // thunk for a main-actor method passed as the setter.
                 Toggle("Launch at login", isOn: Binding(get: { launchesAtLogin }, set: { setLaunchAtLogin($0) }))
+            }
+            Section {
+                Link("Privacy Policy", destination: Self.privacyPolicy)
+                    .foregroundStyle(Accent.text)
             }
         }
         // The window lives as long as the app; approval happens over in System Settings.
