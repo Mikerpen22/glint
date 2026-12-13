@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.png" width="128" height="128" alt="Glint icon"></p>
+
 # Glint
 
 A native macOS app for screenshots and screen recordings. It lives in the menu bar, captures an area, a window or the whole screen, and gives you a floating preview to copy, save, annotate, pin or drag into any app.
