@@ -57,6 +57,9 @@ struct GeneralSettingsView: View {
         } catch {
             Toast.show("Couldn't change launch at login", symbol: "exclamationmark.triangle")
         }
+        if SMAppService.mainApp.status == .requiresApproval {
+            SMAppService.openSystemSettingsLoginItems()
+        }
         launchesAtLogin = SMAppService.mainApp.status == .enabled
     }
 }

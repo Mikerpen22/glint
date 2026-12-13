@@ -19,7 +19,11 @@ struct ShortcutsSettingsView: View {
                             recorder.toggle(action)
                         }
                     } label: {
-                        Label(action.title, systemImage: action.symbolName)
+                        Label {
+                            Text(action.title)
+                        } icon: {
+                            Image(systemName: action.symbolName).frame(width: 20)
+                        }
                     }
                 }
             }
