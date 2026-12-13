@@ -16,7 +16,9 @@ private func makeModel(
         data: nil, width: 200, height: 100, bitsPerComponent: 8, bytesPerRow: 0,
         space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
     )!
-    let defaults = UserDefaults(suiteName: "GlintEditorTests-\(UUID().uuidString)")!
+    // A fixed suite, cleared per model: a fresh name per run leaves an empty plist behind.
+    let defaults = UserDefaults(suiteName: "GlintEditorTests")!
+    defaults.removePersistentDomain(forName: "GlintEditorTests")
     let preferences = Preferences(defaults: defaults)
     if let saveFolder { preferences.saveFolder = saveFolder }
     return EditorModel(

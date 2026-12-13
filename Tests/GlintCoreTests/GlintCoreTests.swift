@@ -134,8 +134,10 @@ struct HotkeyTests {
 
 struct PreferencesTests {
     @Test func persistsChangesAcrossInstances() throws {
-        let suite = "glint.tests.\(UUID().uuidString)"
+        // A fixed suite: a fresh name per run leaves an empty plist behind every time.
+        let suite = "GlintCoreTests"
         let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
         defer { defaults.removePersistentDomain(forName: suite) }
 
         let first = Preferences(defaults: defaults)
