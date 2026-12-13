@@ -28,5 +28,6 @@ let package = Package(
         .testTarget(name: "GlintRecordingTests", dependencies: ["GlintRecording"], swiftSettings: isolation),
         .testTarget(name: "GlintBubbleTests", dependencies: ["GlintBubble"], swiftSettings: isolation),
         .testTarget(name: "GlintEditorTests", dependencies: ["GlintEditor"], swiftSettings: isolation),
+        .testTarget(name: "GlintShellTests", dependencies: ["GlintShell"], swiftSettings: isolation),
     ]
 )
