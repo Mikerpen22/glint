@@ -87,7 +87,7 @@ final class InputDriver {
         return window
     }
 
-    private func post(_ type: NSEvent.EventType, at point: CGPoint, in window: NSWindow) throws {
+    func post(_ type: NSEvent.EventType, at point: CGPoint, in window: NSWindow) throws {
         eventNumber += 1
         guard let event = NSEvent.mouseEvent(
             with: type, location: window.convertPoint(fromScreen: point), modifierFlags: [],

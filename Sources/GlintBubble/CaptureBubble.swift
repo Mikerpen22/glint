@@ -444,4 +444,15 @@ public final class CaptureBubble {
     func simulateHover(_ action: HotkeyAction) {
         withAnimation(Motion.standard) { model.hoveredAction = action }
     }
+
+    /// Feeds the pointer handling a scripted press, drag or release. Posted events can't stand
+    /// in, because the bubble follows the real cursor's location.
+    func simulatePointer(_ phase: MousePhase, at point: CGPoint) {
+        handle(phase, at: point, time: ProcessInfo.processInfo.systemUptime)
+    }
+
+    /// Where the bubble sits, and each action of its fan once it is open.
+    var demoTargets: (bubble: CGPoint, actions: [(HotkeyAction, CGPoint)]) {
+        (center, zip(HotkeyAction.primaryCaptures, model.fanOffsets).map { ($0, center.offset(by: $1)) })
+    }
 }

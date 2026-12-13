@@ -26,7 +26,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let coordinator = CaptureCoordinator(preferences: DemoSurface.scratchPreferences())
             self.coordinator = coordinator
             NSApp.appearance = DemoSurface.appearance(in: CommandLine.arguments)
-            return DemoSurface.present(demo, with: coordinator)
+            DemoSurface.present(demo, with: coordinator)
+            DemoRecording.requested(in: CommandLine.arguments)?.start()
+            return
         }
         #endif
         let coordinator = CaptureCoordinator(preferences: Preferences())

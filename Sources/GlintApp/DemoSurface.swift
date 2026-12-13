@@ -24,6 +24,7 @@ enum DemoSurface: String, CaseIterable {
     case bubble
     case fullscreen
     case record
+    case tour
 
     static func requested(in arguments: [String]) -> String? {
         guard let flag = arguments.firstIndex(of: "--demo"), arguments.indices.contains(flag + 1) else { return nil }
@@ -90,6 +91,8 @@ enum DemoSurface: String, CaseIterable {
         case .record:
             coordinator.start()
             coordinator.perform(.recordScreen)
+        case .tour:
+            DemoTour.run(with: coordinator)
         }
     }
 
