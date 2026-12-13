@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Select the newest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+      - run: swift --version
+      - run: swift build
+      - run: swift test
+      - name: Build the app (Release, ad hoc signed)
+        run: |
+          brew install xcodegen
+          xcodegen generate --quiet
+          xcodebuild -project Glint.xcodeproj -scheme Glint -configuration Release \
+            -destination 'platform=macOS,arch=arm64' -quiet build

@@ -1,0 +1,66 @@
+import AppKit
+import Carbon.HIToolbox
+import GlintCore
+
+enum MousePhase {
+    case down
+    case dragged
+    case up
+}
+
+/// Takes every click in the bubble panel and reports it in global coordinates, so the
+/// bubble can follow the pointer while its own window moves underneath it.
+final class BubbleInputView: NSView {
+    var onMouse: ((MousePhase, CGPoint, TimeInterval) -> Void)?
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        super.hitTest(point) == nil ? nil : self
+    }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func mouseDown(with event: NSEvent) { onMouse?(.down, NSEvent.mouseLocation, event.timestamp) }
+    override func mouseDragged(with event: NSEvent) { onMouse?(.dragged, NSEvent.mouseLocation, event.timestamp) }
+    override func mouseUp(with event: NSEvent) { onMouse?(.up, NSEvent.mouseLocation, event.timestamp) }
+}
+
+/// Escape closes the fan without the bubble taking keyboard focus: a Carbon hot key needs
+/// no Accessibility permission, and it is held only while the fan is open.
+final class EscapeKey {
+    private var hotKey: EventHotKeyRef?
+    private var handler: EventHandlerRef?
+    private static var action: (() -> Void)?
+    private static let signature = OSType(0x474C_4242) // "GLBB"
+
+    func register(_ action: @escaping () -> Void) {
+        guard hotKey == nil else { return }
+        Self.action = action
+        var eventType = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+        InstallEventHandler(GetApplicationEventTarget(), { next, event, _ in
+            var hotKeyID = EventHotKeyID()
+            GetEventParameter(
+                event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
+                nil, MemoryLayout<EventHotKeyID>.size, nil, &hotKeyID
+            )
+            // Carbon delivers hot key events on the main thread.
+            let handled = MainActor.assumeIsolated {
+                guard hotKeyID.signature == EscapeKey.signature else { return false }
+                EscapeKey.action?()
+                return true
+            }
+            return handled ? noErr : CallNextEventHandler(next, event)
+        }, 1, &eventType, nil, &handler)
+        RegisterEventHotKey(
+            UInt32(kVK_Escape), 0, EventHotKeyID(signature: Self.signature, id: 1),
+            GetApplicationEventTarget(), 0, &hotKey
+        )
+    }
+
+    func unregister() {
+        if let hotKey { UnregisterEventHotKey(hotKey) }
+        if let handler { RemoveEventHandler(handler) }
+        hotKey = nil
+        handler = nil
+        Self.action = nil
+    }
+}

@@ -1,0 +1,9 @@
+// Ad hoc signing, so anyone can build. macOS forgets an ad hoc app's Screen Recording grant
+// whenever it is rebuilt, so to keep the grant, set your own team in App/Local.xcconfig
+// (git ignores it):
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   CODE_SIGN_IDENTITY = Apple Development
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
+#include? "Local.xcconfig"
