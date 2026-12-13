@@ -29,25 +29,19 @@ class FloatingPanel: NSPanel {
 /// though Glint is not the active app, which SwiftUI's own `onHover` does not promise.
 final class PanelHostingView<Content: View>: NSHostingView<Content> {
     var onHover: ((Bool) -> Void)?
-    private var hoverArea: NSTrackingArea?
 
     required init(rootView: Content) {
         super.init(rootView: rootView)
         sizingOptions = []
+        // AppKit never calls updateTrackingAreas on a panel that hasn't been hovered yet, so the
+        // area is added up front.
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        if let hoverArea { removeTrackingArea(hoverArea) }
-        let area = NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self)
-        addTrackingArea(area)
-        hoverArea = area
-    }
 
     override func mouseEntered(with event: NSEvent) {
         super.mouseEntered(with: event)
