@@ -17,9 +17,8 @@ public enum Toast {
         current?.expiry.cancel()
         current?.panel.orderOut(nil)
 
-        let panel = FloatingPanel(level: .statusBar)
         // The glass capsule casts its own shadow.
-        panel.hasShadow = false
+        let panel = FloatingPanel(level: .statusBar, focus: .never, stationary: false, constrainsToScreen: false)
         panel.ignoresMouseEvents = true
         let host = NSHostingView(rootView: ToastView(message: message, symbol: symbol))
         let size = host.fittingSize

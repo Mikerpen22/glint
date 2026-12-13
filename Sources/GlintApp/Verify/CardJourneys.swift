@@ -4,7 +4,6 @@ import GlintCore
 
 enum CardJourneys {
     static let pinPanel = "GlintShell.PinPanel"
-    static let cardPanel = "GlintShell.FloatingPanel"
 
     static let buttonsOnly: (Preferences) -> Void = { preferences in
         preferences.saveToDisk = false

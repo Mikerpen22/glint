@@ -15,7 +15,7 @@ final class Countdown {
     private let panel: FloatingPanel
 
     init(onSkip: @escaping () -> Void) {
-        panel = FloatingPanel(content: CountdownView(model: model, onSkip: onSkip), level: FloatingPanel.chromeLevel, acceptsKey: true)
+        panel = FloatingPanel(content: CountdownView(model: model, onSkip: onSkip), level: FloatingPanel.chromeLevel, focus: .onClick)
     }
 
     func show(_ value: Int, centeredOn area: CGRect) {

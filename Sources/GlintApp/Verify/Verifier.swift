@@ -1,5 +1,6 @@
 import AppKit
 import GlintCore
+import GlintShell
 import ImageIO
 import UniformTypeIdentifiers
 
@@ -203,13 +204,17 @@ final class Verifier {
         NSApp.windows.filter { $0.isVisible && String(reflecting: type(of: $0)) == className }
     }
 
+    func visibleWindows(identified identifier: NSUserInterfaceItemIdentifier) -> [NSWindow] {
+        NSApp.windows.filter { $0.isVisible && $0.identifier == identifier }
+    }
+
     private func noteInterference(_ event: NSEvent) {
         guard !driver.isPosted(event), interference == nil else { return }
         let window = event.window.map { String(reflecting: type(of: $0)) }
         let matters = switch event.type {
         case .scrollWheel, .magnify: window == CardJourneys.pinPanel
         // Other windows open under the real cursor, and AppKit reports it entering them.
-        case .mouseEntered, .mouseExited: window == CardJourneys.cardPanel || window == CardJourneys.pinPanel
+        case .mouseEntered, .mouseExited: event.window?.identifier == .previewCard || window == CardJourneys.pinPanel
         default: true
         }
         if matters { interference = "real \(event.type) arrived in \(window ?? "another app") during the run" }

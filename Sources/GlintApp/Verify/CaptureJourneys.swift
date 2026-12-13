@@ -1,6 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import GlintCore
+import GlintShell
 import ImageIO
 
 enum CaptureJourneys {
@@ -141,7 +142,7 @@ enum CaptureJourneys {
     }
 
     static func cards(in v: Verifier) -> [NSWindow] {
-        v.visibleWindows(named: CardJourneys.cardPanel).filter { $0.level == .floating }
+        v.visibleWindows(identified: .previewCard)
     }
 
     static func check(card: NSWindow?, in v: Verifier) {

@@ -2,6 +2,11 @@ import AppKit
 import GlintCore
 import SwiftUI
 
+extension NSUserInterfaceItemIdentifier {
+    /// Tells preview cards apart from Glint's other floating panels, which share their class.
+    public static let previewCard = NSUserInterfaceItemIdentifier("previewCard")
+}
+
 public struct QuickAccessActions {
     public var annotate: (Screenshot) -> Void
     public var exportGIF: (Recording) -> Void
@@ -73,7 +78,9 @@ public final class QuickAccess {
 
     private func makeCard(for item: CaptureItem) -> Card {
         let model = CardModel(item: item)
-        let panel = FloatingPanel()
+        // Cards slide in from beyond the screen edge, so AppKit must not pull them back.
+        let panel = FloatingPanel(level: .floating, focus: .whenNeeded, hasShadow: true, stationary: false, constrainsToScreen: false)
+        panel.identifier = .previewCard
         let view = CardView(model: model, dragFile: { [weak self, weak model] in
             (self?.preferences.imageFormat).flatMap { model?.dragFile(format: $0) }
         }, perform: { [weak self, weak model] action in

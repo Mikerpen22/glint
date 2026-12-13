@@ -20,13 +20,14 @@ final class DropOverlayModel {
 /// between windows with a real spring instead of resizing a window frame by frame.
 final class DropOverlay {
     let model = DropOverlayModel()
-    private let panel: BubblePanel
+    private let panel: FloatingPanel
     private var screenFrame = CGRect.zero
     private var generation = 0
 
     init(level: NSWindow.Level) {
-        panel = BubblePanel(level: level)
+        panel = FloatingPanel(level: level, focus: .never)
         panel.ignoresMouseEvents = true
+        panel.isMovable = false
         let hosting = NSHostingView(rootView: DropOverlayView(model: model))
         hosting.sizingOptions = []
         panel.contentView = hosting

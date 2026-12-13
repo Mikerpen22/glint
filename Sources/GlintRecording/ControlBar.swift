@@ -15,7 +15,7 @@ final class ControlBar {
         panel = FloatingPanel(
             content: ControlBarView(preferences: preferences, onRecord: onRecord, onCancel: onCancel),
             level: FloatingPanel.chromeLevel,
-            acceptsKey: true
+            focus: .onClick
         )
     }
 

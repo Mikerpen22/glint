@@ -1,30 +1,6 @@
 import AppKit
 import SwiftUI
 
-/// The borderless, non-activating panel every floating surface in this module is built on:
-/// it follows the user across Spaces and full-screen apps and never activates Glint.
-class FloatingPanel: NSPanel {
-    init(level: NSWindow.Level = .floating) {
-        super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        self.level = level
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
-        backgroundColor = .clear
-        isOpaque = false
-        hasShadow = true
-        hidesOnDeactivate = false
-        // Glint is never the active app while cards and pins float, so icon tooltips need this.
-        allowsToolTipsWhenApplicationIsInactive = true
-        becomesKeyOnlyIfNeeded = true
-        isReleasedWhenClosed = false
-        animationBehavior = .none
-    }
-
-    override var canBecomeKey: Bool { true }
-
-    /// Cards slide in from beyond the screen edge, so AppKit must not pull them back.
-    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
-}
-
 /// SwiftUI content for a floating panel. Reacts to the first click and reports hover even
 /// though Glint is not the active app, which SwiftUI's own `onHover` does not promise.
 final class PanelHostingView<Content: View>: NSHostingView<Content> {

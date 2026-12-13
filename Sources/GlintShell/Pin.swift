@@ -113,8 +113,7 @@ final class PinPanel: FloatingPanel {
     var onClose: (() -> Void)?
 
     init() {
-        super.init()
-        becomesKeyOnlyIfNeeded = false
+        super.init(level: .floating, focus: .onClick, hasShadow: true, stationary: false, constrainsToScreen: false)
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {

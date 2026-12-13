@@ -2,6 +2,11 @@ import AppKit
 import GlintCore
 import SwiftUI
 
+extension NSUserInterfaceItemIdentifier {
+    /// Tells the bubble apart from Glint's other floating panels, which share its class.
+    public static let captureBubble = NSUserInterfaceItemIdentifier("captureBubble")
+}
+
 public struct BubbleActions {
     public var perform: (HotkeyAction) -> Void
     public var captureWindow: (WindowTarget) -> Void
@@ -59,7 +64,7 @@ public final class CaptureBubble {
     private let actions: BubbleActions
     private let store: BubblePositionStore
     private let windowSource: () -> [WindowTarget]
-    private let panel = BubblePanel(level: CaptureBubble.level)
+    private let panel = FloatingPanel(level: CaptureBubble.level, focus: .never)
     private let input = BubbleInputView()
     private let overlay = DropOverlay(level: NSWindow.Level(rawValue: CaptureBubble.level.rawValue - 1))
     private let escapeKey = EscapeKey()
@@ -98,6 +103,8 @@ public final class CaptureBubble {
         panel.contentView = input
         panel.setContentSize(size)
         panel.ignoresMouseEvents = true
+        panel.isMovable = false
+        panel.identifier = .captureBubble
         input.onMouse = { [weak self] phase, point, time in self?.handle(phase, at: point, time: time) }
     }
 

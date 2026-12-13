@@ -1,5 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
+import GlintBubble
 import GlintCore
 
 enum AppJourneys {
@@ -52,7 +53,7 @@ enum AppJourneys {
     static let showBubble: (Preferences) -> Void = { $0.showCaptureBubble = true }
 
     static func bubble(_ v: Verifier) async throws {
-        let panel = try await v.waitFor("the capture bubble") { v.visibleWindows(named: "GlintBubble.BubblePanel").first }
+        let panel = try await v.waitFor("the capture bubble") { v.visibleWindows(identified: .captureBubble).first }
         try await v.waitUntilStill(panel)
         let screen = NSScreen.screens.first { $0.frame.intersects(panel.frame) }
         v.check("the bubble's panel is on a screen", expected: "on screen", observed: "\(panel.frame)", screen != nil)

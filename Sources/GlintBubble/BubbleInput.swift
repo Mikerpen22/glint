@@ -2,28 +2,6 @@ import AppKit
 import Carbon.HIToolbox
 import GlintCore
 
-/// A borderless, transparent, non-activating panel that floats on every Space and over
-/// full-screen apps, and never becomes key, so the app the user is working in keeps focus.
-final class BubblePanel: NSPanel {
-    init(level: NSWindow.Level) {
-        super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        isOpaque = false
-        backgroundColor = .clear
-        hasShadow = false
-        isFloatingPanel = true
-        // After isFloatingPanel, which resets the level to .floating.
-        self.level = level
-        hidesOnDeactivate = false
-        isMovable = false
-        isReleasedWhenClosed = false
-        animationBehavior = .none
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
-    }
-
-    override var canBecomeKey: Bool { false }
-    override var canBecomeMain: Bool { false }
-}
-
 enum MousePhase {
     case down
     case dragged
