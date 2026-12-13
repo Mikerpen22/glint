@@ -59,7 +59,7 @@ struct RecordingEngineTests {
 @Suite(.enabled(if: CGPreflightScreenCaptureAccess()))
 struct RecordingSessionTests {
     @Test func startSkipStopProducesARecording() async throws {
-        let preferences = try scratchPreferences()
+        let preferences = scratchPreferences()
 
         let screen = try #require(NSScreen.screens.first)
         let displayID = try #require(ScreenSpace.displayID(of: screen))
@@ -83,7 +83,7 @@ struct RecordingSessionTests {
     }
 
     @Test func cancelBeforeStartReturnsNil() async throws {
-        let preferences = try scratchPreferences()
+        let preferences = scratchPreferences()
         let scene = DemoScene.make()
         let session = RecordingSession(area: scene.windows[0].frame, display: scene.display, preferences: preferences)
         let run = Task { try await session.run { _ in } }
@@ -93,10 +93,8 @@ struct RecordingSessionTests {
 
     /// Settings that keep files out of the save folder and stay silent. One fixed suite, so
     /// runs reuse a single scratch domain instead of leaving one behind each time.
-    private func scratchPreferences() throws -> Preferences {
-        let defaults = try #require(UserDefaults(suiteName: "GlintRecordingTests"))
-        defaults.removePersistentDomain(forName: "GlintRecordingTests")
-        let preferences = Preferences(defaults: defaults)
+    private func scratchPreferences() -> Preferences {
+        let preferences = Preferences.scratch(suite: "GlintRecordingTests")
         preferences.saveToDisk = false
         preferences.playSounds = false
         return preferences

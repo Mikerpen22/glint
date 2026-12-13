@@ -6,8 +6,6 @@ import GlintCore
 public enum ShellDemo {
     public static func present(_ state: String, preferences: Preferences) -> Bool {
         guard let state = State(rawValue: state), let screen = NSScreen.screens.first else { return false }
-        // Demos render the defaults and never touch the user's own settings.
-        let preferences = demoPreferences ?? preferences
         switch state {
         case .cards:
             showCards(on: screen, preferences: preferences)
@@ -63,13 +61,6 @@ public enum ShellDemo {
         }
     }
 
-    /// Cleared per run, so a click in an earlier demo can't change what a snapshot shows.
-    private static let demoPreferences: Preferences? = {
-        let suite = "io.github.mikerpen22.glint.demo"
-        let defaults = UserDefaults(suiteName: suite)
-        defaults?.removePersistentDomain(forName: suite)
-        return defaults.map { Preferences(defaults: $0) }
-    }()
     private static var quickAccess: QuickAccess?
     private static var backdrops: [NSWindow] = []
 
@@ -111,20 +102,7 @@ public enum ShellDemo {
     /// Covers the real desktop and menu bar, so full-screen snapshots never contain
     /// anyone's screen.
     private static func showBackdrop(on screen: NSScreen) {
-        let display = DemoScene.make(on: screen).display
-        let menuBarHeight = screen.frame.maxY - screen.visibleFrame.maxY
-        let menuBar = CGRect(x: screen.frame.minX, y: screen.visibleFrame.maxY, width: screen.frame.width, height: menuBarHeight)
-        let below = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue - 1)
-        let above = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
-        backdrops = [(screen.frame, below), (menuBar, above)].compactMap { frame, level in
-            display.crop(frame).map { image in
-                let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
-                window.level = level
-                window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-                window.contentView = NSImageView(image: NSImage(cgImage: image, size: frame.size))
-                window.orderFrontRegardless()
-                return window
-            }
-        }
+        let belowCards = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue - 1)
+        backdrops = DemoScene.backdrop(on: screen, level: belowCards, coversMenuBar: true)
     }
 }

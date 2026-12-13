@@ -65,10 +65,7 @@ final class Verifier {
         self.fixture = fixture
         saveFolder = request.out.appending(path: "saved/\(request.journey)")
         try? FileManager.default.removeItem(at: saveFolder)
-        let suite = "io.github.mikerpen22.glint.verify"
-        let defaults = UserDefaults(suiteName: suite)!
-        defaults.removePersistentDomain(forName: suite)
-        preferences = Preferences(defaults: defaults)
+        preferences = Preferences.scratch(suite: "io.github.mikerpen22.glint.verify")
         preferences.saveFolder = saveFolder
         preferences.copyToClipboard = false
         preferences.playSounds = false

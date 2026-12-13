@@ -39,10 +39,7 @@ enum DemoSurface: String, CaseIterable {
     /// Demos never touch the person's settings, Desktop or clipboard: `fullscreen` and `record`
     /// run real captures, and every demo window can change preferences.
     static func scratchPreferences() -> Preferences {
-        let suite = "io.github.mikerpen22.glint.scratch"
-        let defaults = UserDefaults(suiteName: suite)!
-        defaults.removePersistentDomain(forName: suite)
-        let preferences = Preferences(defaults: defaults)
+        let preferences = Preferences.scratch(suite: "io.github.mikerpen22.glint.scratch")
         preferences.saveFolder = FileManager.default.temporaryDirectory.appending(path: "Glint Demo")
         preferences.copyToClipboard = false
         return preferences

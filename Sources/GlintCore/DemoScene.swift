@@ -51,6 +51,29 @@ public enum DemoScene {
         return Screenshot(image: scene.display.crop(area)!, scale: scene.display.scale)
     }
 
+    /// Covers `screen` with the synthetic desktop at `level`, so snapshots of Glint's UI never
+    /// contain anyone's real screen. The windows ignore the mouse, so the person using this Mac
+    /// can keep working. `coversMenuBar` also hides the real menu bar and its status items.
+    public static func backdrop(on screen: NSScreen, level: NSWindow.Level, coversMenuBar: Bool = false) -> [NSWindow] {
+        let display = make(on: screen).display
+        let menuBarHeight = screen.frame.maxY - screen.visibleFrame.maxY
+        let menuBar = CGRect(x: screen.frame.minX, y: screen.visibleFrame.maxY, width: screen.frame.width, height: menuBarHeight)
+        let aboveMenuBar = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
+        let regions = [(screen.frame, level)] + (coversMenuBar ? [(menuBar, aboveMenuBar)] : [])
+        return regions.compactMap { frame, level in
+            display.crop(frame).map { image in
+                let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+                window.level = level
+                window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+                window.ignoresMouseEvents = true
+                window.isReleasedWhenClosed = false
+                window.contentView = NSImageView(image: NSImage(cgImage: image, size: frame.size))
+                window.orderFrontRegardless()
+                return window
+            }
+        }
+    }
+
     private struct WindowSpec {
         let title: String
         let frame: CGRect

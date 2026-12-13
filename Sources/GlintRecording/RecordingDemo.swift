@@ -38,24 +38,14 @@ public enum RecordingDemo {
         return true
     }
 
-    /// The synthetic desktop behind the chrome, so screenshots never show a real screen.
+    /// The menu bar stays real, so the `recording` state shows Glint's menu bar item.
     private static func showBackdrop(on screen: NSScreen) {
-        let scene = DemoScene.make(on: screen)
-        let window = NSWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
-        window.ignoresMouseEvents = true
-        window.contentView = NSImageView(image: NSImage(cgImage: scene.display.image, size: screen.frame.size))
-        window.setFrame(screen.frame, display: true)
-        window.orderFrontRegardless()
-        retained.append(window)
+        retained += DemoScene.backdrop(on: screen, level: .normal)
     }
 
     /// Microphone and system audio on, without touching the user's real settings.
     private static func audioOn() -> Preferences {
-        let suite = "Glint Recording Demo"
-        let defaults = UserDefaults(suiteName: suite) ?? .standard
-        defaults.removePersistentDomain(forName: suite)
-        let preferences = Preferences(defaults: defaults)
+        let preferences = Preferences.scratch(suite: "Glint Recording Demo")
         preferences.recordMicrophone = true
         preferences.recordSystemAudio = true
         return preferences

@@ -40,30 +40,9 @@ public enum BubbleDemo {
         default:
             return false
         }
-        retained = [bubble, backdrop(scene.display.image, on: screen)]
+        // Above normal windows, so the person's own windows never end up in the screenshot.
+        retained = [bubble] + DemoScene.backdrop(on: screen, level: .floating)
         return true
-    }
-
-    /// The synthetic desktop behind the bubble, so screenshots show known windows and never
-    /// the real screen.
-    private static func backdrop(_ image: CGImage, on screen: NSScreen) -> NSWindow {
-        let window = NSWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
-        // Click-through and above normal windows, so the person using this Mac can keep
-        // working and their own windows never end up in the screenshot.
-        window.ignoresMouseEvents = true
-        window.level = .floating
-        let view = NSView()
-        view.wantsLayer = true
-        view.layer?.contents = image
-        view.layer?.contentsGravity = .resize
-        // DemoScene's wallpaper gradient stops short of the top-right corner; continue its
-        // last color there instead of showing the window background.
-        view.layer?.backgroundColor = CGColor(srgbRed: 0.10, green: 0.20, blue: 0.52, alpha: 1)
-        window.contentView = view
-        window.setFrame(screen.frame, display: true)
-        window.orderFrontRegardless()
-        return window
     }
 
     private static func after(_ seconds: TimeInterval, _ action: @escaping () -> Void) {

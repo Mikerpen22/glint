@@ -50,6 +50,15 @@ public final class Preferences {
             ?? Dictionary(uniqueKeysWithValues: HotkeyAction.allCases.compactMap { action in action.defaultCombo.map { (action, $0) } })
     }
 
+    /// Default settings kept in their own `suite`, cleared first, so demos, tests and verify
+    /// runs never read or change the person's own settings.
+    public static func scratch(suite: String) -> Preferences {
+        // UserDefaults refuses only the app's own domain and NSGlobalDomain as a suite.
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        return Preferences(defaults: defaults)
+    }
+
     private enum Key {
         static let saveFolder = "saveFolder"
         static let imageFormat = "imageFormat"
