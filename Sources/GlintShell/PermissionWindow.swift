@@ -4,16 +4,8 @@ import SwiftUI
 
 /// Asks for Screen Recording, then offers the relaunch macOS often needs.
 public enum PermissionWindow {
-    private static let requestedKey = "requestedScreenRecording"
-
     public static func show() {
-        present(PermissionSystem(
-            isGranted: { ScreenRecordingPermission.isGranted },
-            request: { ScreenRecordingPermission.request() },
-            openSettings: { ScreenRecordingPermission.openSystemSettings() },
-            hasRequested: { UserDefaults.standard.bool(forKey: requestedKey) },
-            markRequested: { UserDefaults.standard.set(true, forKey: requestedKey) }
-        ))
+        present(.live)
         NSApp.activate()
     }
 
@@ -48,7 +40,7 @@ public enum PermissionWindow {
         }
     }
 
-    private static func relaunch() {
+    static func relaunch() {
         let configuration = NSWorkspace.OpenConfiguration()
         // Without a new instance, opening the running app only brings it forward.
         configuration.createsNewApplicationInstance = true
@@ -58,6 +50,19 @@ public enum PermissionWindow {
             }
         }
     }
+}
+
+extension PermissionSystem {
+    private static let requestedKey = "requestedScreenRecording"
+
+    /// The real system, shared by this window and onboarding so macOS's one prompt is asked once.
+    static let live = PermissionSystem(
+        isGranted: { ScreenRecordingPermission.isGranted },
+        request: { ScreenRecordingPermission.request() },
+        openSettings: { ScreenRecordingPermission.openSystemSettings() },
+        hasRequested: { UserDefaults.standard.bool(forKey: requestedKey) },
+        markRequested: { UserDefaults.standard.set(true, forKey: requestedKey) }
+    )
 }
 
 private struct PermissionView: View {

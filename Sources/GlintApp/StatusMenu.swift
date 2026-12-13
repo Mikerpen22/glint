@@ -38,6 +38,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         add(to: menu, title: "Show Capture Bubble") { preferences.showCaptureBubble.toggle() }
             .state = preferences.showCaptureBubble ? .on : .off
         menu.addItem(.separator())
+        add(to: menu, title: "Getting Started…") { [weak coordinator] in coordinator?.showOnboarding() }
         add(to: menu, title: "Settings…", key: ",") { [weak coordinator] in coordinator?.showSettings() }
         add(to: menu, title: "Quit Glint", key: "q") { NSApp.terminate(nil) }
     }

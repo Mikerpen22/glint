@@ -42,6 +42,7 @@ enum DemoSurface: String, CaseIterable {
         let preferences = Preferences.scratch(suite: "io.github.mikerpen22.glint.scratch")
         preferences.saveFolder = FileManager.default.temporaryDirectory.appending(path: "Glint Demo")
         preferences.copyToClipboard = false
+        preferences.hasCompletedOnboarding = true
         return preferences
     }
 

@@ -15,7 +15,7 @@ struct GeneralSettingsView: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .help(preferences.saveFolder.path(percentEncoded: false))
-                    Button("Change…", action: chooseFolder)
+                    Button("Change…") { SaveFolderPanel.choose(for: preferences) }
                 }
                 Picker("Format", selection: $preferences.imageFormat) {
                     Text("PNG").tag(ImageFormat.png)
@@ -40,17 +40,6 @@ struct GeneralSettingsView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             launchesAtLogin = SMAppService.mainApp.status == .enabled
         }
-    }
-
-    private func chooseFolder() {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.canCreateDirectories = true
-        panel.directoryURL = preferences.saveFolder
-        panel.prompt = "Choose"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        preferences.saveFolder = url
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {

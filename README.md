@@ -39,7 +39,7 @@ git clone https://github.com/Mikerpen22/glint.git && cd glint
 Scripts/install.sh    # builds a Release copy into /Applications/Glint.app and opens it
 ```
 
-On first launch Glint asks for Screen Recording permission. Grant it in System Settings › Privacy & Security › Screen & System Audio Recording, then reopen Glint. Builds are signed ad hoc, and macOS forgets an ad hoc app's permission each time it is rebuilt. To keep the permission, sign with your own team in `App/Local.xcconfig` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+On first launch Glint walks you through Screen Recording permission, your first capture and the bubble. Grant the permission in System Settings › Privacy & Security › Screen & System Audio Recording, then let Glint relaunch. Builds are signed ad hoc, and macOS forgets an ad hoc app's permission each time it is rebuilt. To keep the permission, sign with your own team in `App/Local.xcconfig` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Develop
 

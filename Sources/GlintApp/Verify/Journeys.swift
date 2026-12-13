@@ -18,6 +18,7 @@ enum Journeys {
         ("hotkeys", Journey(run: AppJourneys.hotkeys)),
         ("settings", Journey(run: AppJourneys.settings)),
         ("bubble", Journey(configure: AppJourneys.showBubble, run: AppJourneys.bubble)),
+        ("onboarding", Journey(configure: OnboardingJourney.firstLaunch, run: OnboardingJourney.onboarding)),
         ("record-mp4", Journey(configure: RecordingJourneys.mp4WithoutCursor, run: RecordingJourneys.mp4Recording)),
         ("record-gif", Journey(configure: RecordingJourneys.gifWithoutCursor, run: RecordingJourneys.gifRecording)),
     ]

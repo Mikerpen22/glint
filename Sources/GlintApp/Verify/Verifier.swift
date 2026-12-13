@@ -59,17 +59,19 @@ final class Verifier {
     private var interference: String?
     private var monitors: [Any] = []
     private let clipboard = ClipboardSnapshot()
+    static let preferencesSuite = "io.github.mikerpen22.glint.verify"
 
     init(request: VerifyRequest, fixture: FixtureSpec) {
         self.request = request
         self.fixture = fixture
         saveFolder = request.out.appending(path: "saved/\(request.journey)")
         try? FileManager.default.removeItem(at: saveFolder)
-        preferences = Preferences.scratch(suite: "io.github.mikerpen22.glint.verify")
+        preferences = Preferences.scratch(suite: Self.preferencesSuite)
         preferences.saveFolder = saveFolder
         preferences.copyToClipboard = false
         preferences.playSounds = false
         preferences.showCaptureBubble = false
+        preferences.hasCompletedOnboarding = true
         preferences.windowShadow = false
         coordinator = CaptureCoordinator(preferences: preferences)
     }

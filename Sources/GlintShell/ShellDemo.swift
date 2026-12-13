@@ -29,12 +29,27 @@ public enum ShellDemo {
         case .settingsRecording:
             SettingsWindow.present(preferences: preferences, tab: .recording)
         case .permission:
-            PermissionWindow.present(PermissionSystem(isGranted: { false }, request: {}, openSettings: {}))
+            PermissionWindow.present(.demo(granted: false))
         case .permissionGranted:
-            PermissionWindow.present(PermissionSystem(isGranted: { true }, request: {}, openSettings: {}))
+            PermissionWindow.present(.demo(granted: true))
         case .toast:
             showBackdrop(on: screen)
             Toast.present("Copied text", symbol: "doc.on.doc", on: screen)
+        case .onboardingWelcome:
+            Onboarding.present(preferences: preferences, system: .demo(granted: false), at: .welcome)
+        case .onboardingPermission:
+            Onboarding.present(preferences: preferences, system: .demo(granted: false), at: .permission)
+        case .onboardingPermissionGranted:
+            Onboarding.present(preferences: preferences, system: .demo(granted: true), at: .permission)
+        case .onboardingShortcut:
+            Onboarding.present(preferences: preferences, system: .demo(granted: true), at: .shortcut)
+        case .onboardingShortcutDone:
+            Onboarding.present(preferences: preferences, system: .demo(granted: true), at: .shortcut).captureFinished()
+        case .onboardingBubble:
+            Onboarding.present(preferences: preferences, system: .demo(granted: true), at: .bubble)
+        case .onboardingReady:
+            preferences.saveFolder = Preferences.defaultSaveFolder
+            Onboarding.present(preferences: preferences, system: .demo(granted: true), at: .ready)
         }
         // What `show` does for the real windows, so they snapshot in their active look.
         if state.opensWindow { NSApp.activate() }
@@ -55,9 +70,16 @@ public enum ShellDemo {
         case permission
         case permissionGranted = "permission-granted"
         case toast
+        case onboardingWelcome = "onboarding-welcome"
+        case onboardingPermission = "onboarding-permission"
+        case onboardingPermissionGranted = "onboarding-permission-granted"
+        case onboardingShortcut = "onboarding-shortcut"
+        case onboardingShortcutDone = "onboarding-shortcut-done"
+        case onboardingBubble = "onboarding-bubble"
+        case onboardingReady = "onboarding-ready"
 
         var opensWindow: Bool {
-            rawValue.hasPrefix("settings") || rawValue.hasPrefix("permission")
+            ["settings", "permission", "onboarding"].contains { rawValue.hasPrefix($0) }
         }
     }
 
@@ -104,5 +126,11 @@ public enum ShellDemo {
     private static func showBackdrop(on screen: NSScreen) {
         let belowCards = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue - 1)
         backdrops = DemoScene.backdrop(on: screen, level: belowCards, coversMenuBar: true)
+    }
+}
+
+private extension PermissionSystem {
+    static func demo(granted: Bool) -> PermissionSystem {
+        PermissionSystem(isGranted: { granted }, request: {}, openSettings: {})
     }
 }

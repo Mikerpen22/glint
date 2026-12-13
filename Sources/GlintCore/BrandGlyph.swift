@@ -29,8 +29,9 @@ public enum BrandGlyph {
     /// The icon's blades, in a y-down frame around the origin like the icon's SVG. Each blade
     /// edge is a circular arc that continues one side of the hexagonal opening out past the rim.
     /// Blade k sits outside opening corner k + 1, between edge k and edge k + 1, each pulled back
-    /// by half the gap. Proportions match `App/AppIcon.icon`.
-    static func irisBlades(radius: Double, gap: Double) -> [[SIMD2<Double>]] {
+    /// by half the gap. Proportions match `App/AppIcon.icon`. `opening` is the opening's corner
+    /// radius as a fraction of `radius`: near 0 the iris is shut, and the default is the icon's.
+    nonisolated public static func irisBlades(radius: Double, gap: Double, opening: Double = 0.472) -> [[SIMD2<Double>]] {
         typealias V = SIMD2<Double>
         func length(_ v: V) -> Double { (v * v).sum().squareRoot() }
         func unit(_ v: V) -> V { v / length(v) }
@@ -53,8 +54,8 @@ public enum BrandGlyph {
             return (0...12).map { c + V(cos(first + sweep * Double($0) / 12), sin(first + sweep * Double($0) / 12)) * r }
         }
 
-        let opening = radius * 0.472, bulge = -radius * 0.145
-        let corners = (0..<6).map { k in V(cos(Double(k - 1) * .pi / 3), sin(Double(k - 1) * .pi / 3)) * opening }
+        let cornerRadius = radius * opening, bulge = -radius * 0.145
+        let corners = (0..<6).map { k in V(cos(Double(k - 1) * .pi / 3), sin(Double(k - 1) * .pi / 3)) * cornerRadius }
         let edges = (0..<6).map { k -> (center: V, radius: Double, far: V) in
             let start = corners[k], direction = unit(corners[(k + 1) % 6] - start)
             let b = 2 * (start * direction).sum(), c = (start * start).sum() - pow(radius * 1.2, 2)

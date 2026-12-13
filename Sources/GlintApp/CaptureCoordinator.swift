@@ -50,7 +50,9 @@ final class CaptureCoordinator {
         HotkeyCenter.shared.onTrigger = { [weak self] in self?.perform($0) }
         statusMenu = StatusMenu(coordinator: self)
         observePreferences()
-        if !ScreenRecordingPermission.isGranted {
+        if !preferences.hasCompletedOnboarding {
+            Onboarding.show(preferences: preferences)
+        } else if !ScreenRecordingPermission.isGranted {
             PermissionWindow.show()
         }
     }
@@ -66,7 +68,9 @@ final class CaptureCoordinator {
     /// The gate every trigger goes through: one capture at a time, and only with permission.
     private func begin(_ capture: @escaping @MainActor () async throws -> Void) {
         guard phase == .idle else { return }
-        guard ScreenRecordingPermission.isGranted else { return PermissionWindow.show() }
+        guard ScreenRecordingPermission.isGranted else {
+            return preferences.hasCompletedOnboarding ? PermissionWindow.show() : Onboarding.show(preferences: preferences)
+        }
         // Claimed before the Task starts, so a second trigger in the same run loop turn can't
         // open a second overlay.
         phase = .selecting
@@ -90,6 +94,10 @@ final class CaptureCoordinator {
         SettingsWindow.show(preferences: preferences)
     }
 
+    func showOnboarding() {
+        Onboarding.show(preferences: preferences)
+    }
+
     func deliver(_ screenshot: Screenshot) async {
         if preferences.playSounds { Sound.shutter.play() }
         var shot = screenshot
@@ -102,6 +110,7 @@ final class CaptureCoordinator {
         }
         if preferences.copyToClipboard { Exporter.copyToPasteboard(shot) }
         if preferences.showQuickAccess { quickAccess.show(.screenshot(shot)) }
+        Onboarding.captureFinished()
     }
 
     private func run(_ action: HotkeyAction) async throws {

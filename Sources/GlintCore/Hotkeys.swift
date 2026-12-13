@@ -14,9 +14,12 @@ public struct KeyCombo: Codable, Hashable, Sendable {
     public var modifiers: NSEvent.ModifierFlags { NSEvent.ModifierFlags(rawValue: modifierBits) }
 
     /// "⌥⇧⌘4", in the order macOS menus print modifiers.
-    public var displayString: String {
+    public var displayString: String { keyCaps.joined() }
+
+    /// One label per key, modifiers first in menu order: ["⌥", "⇧", "⌘", "4"].
+    public var keyCaps: [String] {
         let symbols: [(NSEvent.ModifierFlags, String)] = [(.control, "⌃"), (.option, "⌥"), (.shift, "⇧"), (.command, "⌘")]
-        return symbols.filter { modifiers.contains($0.0) }.map(\.1).joined() + Self.keyName(for: keyCode)
+        return symbols.filter { modifiers.contains($0.0) }.map(\.1) + [Self.keyName(for: keyCode)]
     }
 
     var carbonModifiers: UInt32 {
