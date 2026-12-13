@@ -28,7 +28,7 @@ The defaults leave macOS's own ⇧⌘3/4/5 alone. To use those keys for Glint, t
 
 ## Privacy
 
-Captures never leave your Mac. Glint has no network code, analytics or crash reporting. See [SECURITY.md](SECURITY.md).
+Captures never leave your Mac. Glint has no network code, analytics or crash reporting. It runs in the App Sandbox, so it can write only to Pictures › Glint, where captures go by default, and to a folder you choose in Settings. See [SECURITY.md](SECURITY.md).
 
 ## Install
 

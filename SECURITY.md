@@ -7,8 +7,9 @@ issue for it.
 ## What Glint does with your data
 
 - Captures never leave your Mac. Glint has no network code, analytics or crash reporting.
-- Screenshots are saved to the folder you pick in Settings (the Desktop by default), and copied
-  to the clipboard if Copy is on.
+- Screenshots are saved to Pictures › Glint, or to a folder you pick in Settings, and copied to
+  the clipboard if Copy is on. Glint runs in the App Sandbox, so macOS stops it from writing
+  anywhere else.
 - The microphone is recorded only when you turn it on for a recording.
 - Glint leaves its own windows (preview cards, the capture bubble) out of every capture.
 

@@ -12,7 +12,10 @@ limit=90
 
 app="$(Scripts/build.sh | tail -1)" || exit 1
 swiftc -O -o build/fixture Scripts/fixture.swift || exit 1
-rm -rf "$out" && mkdir -p "$out"
+# The sandboxed app reads and writes only inside its container, so the outputs live there.
+container="$HOME/Library/Containers/$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")/Data"
+[[ -d $container ]] || "$app/Contents/MacOS/Glint" --verify list > /dev/null
+rm -rf "$out" "$container/verify" && mkdir -p "$container/verify" && ln -s "$container/verify" "$out"
 
 build/fixture "$out/fixture.json" 1800 > "$out/fixture.log" 2>&1 &
 fixture=$!
@@ -25,7 +28,7 @@ for _ in $(seq 50); do [[ -s "$out/fixture.json" ]] && break; sleep 0.1; done
 [[ -s "$out/fixture.json" ]] || { echo "fixture never started"; exit 1; }
 sleep 0.5
 
-glint=("$app/Contents/MacOS/Glint" --fixture "$out/fixture.json" --out "$out")
+glint=("$app/Contents/MacOS/Glint" --fixture "$PWD/$out/fixture.json" --out "$PWD/$out")
 "${glint[@]}" --verify doctor || { echo "doctor failed: fix the FAIL lines above and rerun"; exit 1; }
 if [[ $# -gt 0 ]]; then journeys=("$@"); else IFS=$'\n' read -r -d '' -a journeys < <("${glint[@]}" --verify list); fi
 

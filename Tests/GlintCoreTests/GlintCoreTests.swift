@@ -143,10 +143,18 @@ struct PreferencesTests {
         defaults.removePersistentDomain(forName: suite)
         defer { defaults.removePersistentDomain(forName: suite) }
 
+        let folder = FileManager.default.temporaryDirectory.appending(path: "GlintCoreTests-folder", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+
         let first = Preferences(defaults: defaults)
         #expect(first.copyToClipboard)
         #expect(first.hotkeys[.captureArea] == HotkeyAction.captureArea.defaultCombo)
+        #expect(first.saveFolder.path(percentEncoded: false).hasSuffix("/Pictures/Glint/"))
+        #expect(first.bubbleCenter == nil)
 
+        first.saveFolder = folder
+        first.bubbleCenter = CGPoint(x: 12, y: 34)
         first.copyToClipboard = false
         first.imageFormat = .jpeg
         first.hotkeys[.captureWindow] = KeyCombo(keyCode: kVK_ANSI_W, modifiers: [.command, .option])
@@ -155,5 +163,7 @@ struct PreferencesTests {
         #expect(!second.copyToClipboard)
         #expect(second.imageFormat == .jpeg)
         #expect(second.hotkeys[.captureWindow] == KeyCombo(keyCode: kVK_ANSI_W, modifiers: [.command, .option]))
+        #expect(second.saveFolder.resolvingSymlinksInPath() == folder.resolvingSymlinksInPath())
+        #expect(second.bubbleCenter == CGPoint(x: 12, y: 34))
     }
 }

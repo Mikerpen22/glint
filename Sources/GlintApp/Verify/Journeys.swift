@@ -57,11 +57,18 @@ enum VerifyRun {
     private static func doctor(_ request: VerifyRequest) -> Int32 {
         let fixture = (try? Data(contentsOf: request.fixture)).flatMap { try? JSONDecoder().decode(FixtureSpec.self, from: $0) }
         let onScreen = fixture.map { spec in ScreenCapturer.windowTargets().contains { $0.id == CGWindowID(spec.windowID) } } ?? false
+        // Journeys save into the container, so this is the only check that real saves can reach
+        // the default folder. A hidden file, removed at once.
+        let pictures = Preferences.defaultSaveFolder.deletingLastPathComponent()
+        let probe = pictures.appending(path: ".glint-verify-\(UUID().uuidString)")
+        let writable = FileManager.default.createFile(atPath: probe.path(percentEncoded: false), contents: Data())
+        try? FileManager.default.removeItem(at: probe)
         let findings: [(ok: Bool, line: String)] = [
             (ScreenRecordingPermission.isGranted, "Screen Recording granted to the process that launched Glint"),
             (!NSScreen.screens.isEmpty, "displays: \(NSScreen.screens.map { "\(Int($0.frame.width))×\(Int($0.frame.height)) @\(Int($0.backingScaleFactor))x" }.joined(separator: ", "))"),
             (fixture != nil, "fixture spec readable at \(request.fixture.path(percentEncoded: false))"),
             (onScreen, "fixture window on screen"),
+            (writable, "the default save folder's parent is writable: \(pictures.path(percentEncoded: false))"),
         ]
         write(findings.map { "\($0.ok ? "ok  " : "FAIL") \($0.line)" })
         return findings.allSatisfy(\.ok) ? 0 : 1
